@@ -34,7 +34,13 @@ export function formatDayDate(startDate, dayIndex) {
   if (!startDate) return null;
   const d = new Date(startDate + 'T00:00:00');
   d.setDate(d.getDate() + (dayIndex - 1));
-  return d.toISOString().slice(0, 10);
+  // Build the YYYY-MM-DD string from local date parts, not toISOString():
+  // toISOString() converts to UTC first, which silently shifts the date
+  // back a day for any timezone ahead of UTC (e.g. Italy in summer, UTC+2).
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 export function dayColorVar(dayIndex) {
