@@ -5,7 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 // GitHub Pages serves project sites from /<repo-name>/, not from the domain
 // root, so every absolute asset path (base, manifest icons, PWA scope) has
 // to be prefixed with it consistently.
-const BASE_PATH = '/roadtrip-planner/'
+const BASE_PATH = '/Roadtrip-planner/'
 
 // https://vite.dev/config/
 export default defineConfig({
