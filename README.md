@@ -8,7 +8,7 @@ Gira interamente **lato client** — nessun account, nessun backend proprio. Tut
 
 - **Vite + Svelte 5** (runes)
 - **IndexedDB** (via [`idb`](https://github.com/jakearchibald/idb)) per la persistenza automatica di viaggi, tappe e veicoli
-- **Leaflet.js** + tile **OpenStreetMap** per la mappa
+- **Leaflet.js** + tile **CARTO Voyager/Dark Matter** (basemap gratuiti costruiti su dati OpenStreetMap, chiaro/scuro in base al tema dell'app) per la mappa
 - **OSRM** (server demo pubblico) per il calcolo dei percorsi auto, **Nominatim** per il geocoding — entrambi dietro `src/lib/services/routingService.js`, un livello di astrazione pensato per essere sostituito con un provider a pagamento senza toccare il resto dell'app
 - **svelte-dnd-action** per il drag & drop delle tappe
 - **vite-plugin-pwa** (Workbox) per manifest, service worker e cache offline dei tile mappa
@@ -20,7 +20,9 @@ npm install
 npm run dev
 ```
 
-Apri l'URL mostrato in console (di norma `http://localhost:5173`).
+Apri l'URL mostrato in console — nota il percorso `/roadtrip-planner/` alla fine (es. `http://localhost:5173/roadtrip-planner/`): il progetto è configurato con quel percorso base per essere pubblicato su GitHub Pages (vedi sotto).
+
+Per testare da un altro dispositivo sulla stessa rete (es. il telefono), avvia con `npm run dev -- --host` e usa l'IP di rete mostrato in console invece di `localhost`.
 
 ### Build di produzione
 
@@ -29,7 +31,20 @@ npm run build
 npm run preview
 ```
 
-`npm run preview` avvia un server statico locale che serve la build di produzione (incluso service worker) — è il modo più realistico per testare l'installazione PWA prima del deploy.
+`npm run preview` avvia un server statico locale che serve la build di produzione (incluso service worker) — è il modo più realistico per testare l'installazione PWA prima del deploy. Anche qui l'URL finale include `/roadtrip-planner/`.
+
+## Pubblicare su GitHub Pages
+
+Il repository include già un workflow (`.github/workflows/deploy.yml`) che builda e pubblica automaticamente su GitHub Pages a ogni push sul branch `main`. Serve solo:
+
+```bash
+git remote add origin https://github.com/<tuo-utente>/roadtrip-planner.git
+git push -u origin main
+```
+
+Poi, una sola volta, su GitHub: **Settings → Pages → Source → "GitHub Actions"**. Dopo qualche minuto l'app sarà raggiungibile su `https://<tuo-utente>.github.io/roadtrip-planner/`, con HTTPS automatico — quindi anche con il vero funzionamento offline della PWA, raggiungibile da qualsiasi dispositivo senza bisogno che il PC sia acceso.
+
+Se in futuro cambi il nome del repository, aggiorna la costante `BASE_PATH` in [`vite.config.js`](vite.config.js) di conseguenza.
 
 ## Installare l'app come PWA
 
