@@ -4,6 +4,7 @@
   import AddressSearch from './AddressSearch.svelte';
   import { CATEGORIES } from '../../utils/format.js';
   import { reverseGeocode } from '../../services/routingService.js';
+  import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
   let {
     initial = null,
@@ -27,6 +28,7 @@
   let tollCost = $state(untrack(() => initial?.tollCost ?? 0));
   let avoidTolls = $state(untrack(() => initial?.avoidTolls ?? false));
   let locating = $state(false);
+  let showAdvanced = $state(untrack(() => (initial?.tollCost ?? 0) > 0 || !!initial?.avoidTolls));
 
   let pinStops = $derived(lat != null && lng != null ? [{ id: 'pin', lat, lng, day, category }] : []);
   let canSubmit = $derived(name.trim().length > 0 && lat != null && lng != null);
@@ -107,22 +109,29 @@
     </label>
   </div>
 
-  <label class="field">
-    <span class="label">Pedaggio per la tratta fino a qui (€)</span>
-    <input type="number" bind:value={tollCost} min="0" step="0.5" placeholder="0" />
-    <span class="field-hint">Facoltativo: costo autostradale pagato per arrivare a questa tappa, si somma al costo carburante nel riepilogo</span>
-  </label>
+  <button type="button" class="advanced-toggle" class:open={showAdvanced} onclick={() => (showAdvanced = !showAdvanced)}>
+    <ChevronDown size={15} strokeWidth={2} />
+    Altre opzioni (pedaggi)
+  </button>
 
-  <label class="toll-toggle">
-    <input type="checkbox" bind:checked={avoidTolls} />
-    <span class="toll-text">
-      <span class="toll-title">Evita pedaggi per questa tratta</span>
-      <span class="toll-desc"
-        >Chiede al servizio di routing gratuito un percorso senza autostrade a pedaggio per arrivare qui. Non è
-        garantito: se non disponibile, viene mostrato comunque il percorso migliore.</span
-      >
-    </span>
-  </label>
+  {#if showAdvanced}
+    <label class="field">
+      <span class="label">Pedaggio per la tratta fino a qui (€)</span>
+      <input type="number" bind:value={tollCost} min="0" step="0.5" placeholder="0" />
+      <span class="field-hint">Facoltativo: costo autostradale pagato per arrivare a questa tappa, si somma al costo carburante nel riepilogo</span>
+    </label>
+
+    <label class="toll-toggle">
+      <input type="checkbox" bind:checked={avoidTolls} />
+      <span class="toll-text">
+        <span class="toll-title">Evita pedaggi per questa tratta</span>
+        <span class="toll-desc"
+          >Chiede al servizio di routing gratuito un percorso senza autostrade a pedaggio per arrivare qui. Non è
+          garantito: se non disponibile, viene mostrato comunque il percorso migliore.</span
+        >
+      </span>
+    </label>
+  {/if}
 
   <div class="field">
     <span class="label">Categoria</span>
@@ -185,7 +194,8 @@
     border: 1px solid var(--color-border-strong);
     background: var(--color-bg);
     color: var(--color-text);
-    font-size: 0.95rem;
+    /* 16px minimum: iOS Safari auto-zooms the page on focus below this size */
+    font-size: 16px;
     resize: vertical;
   }
   input:focus-visible,
@@ -213,6 +223,30 @@
     font-size: 0.74rem;
     color: var(--color-text-faint);
     line-height: 1.4;
+  }
+
+  .advanced-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    align-self: flex-start;
+    background: none;
+    border: none;
+    padding: 0.2rem 0;
+    margin-top: -0.4rem;
+    color: var(--color-text-faint);
+    font-weight: 600;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .advanced-toggle:hover {
+    color: var(--color-text-muted);
+  }
+  .advanced-toggle :global(svg) {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+  .advanced-toggle.open :global(svg) {
+    transform: rotate(180deg);
   }
 
   .toll-toggle {
@@ -258,6 +292,12 @@
   }
   .row .field {
     flex: 1;
+    min-width: 0;
+  }
+  @media (max-width: 420px) {
+    .row {
+      flex-direction: column;
+    }
   }
 
   .categories {

@@ -88,6 +88,8 @@ src/
 - Drag & drop per riordinare le tappe nel giorno e spostarle tra giorni (desktop); su mobile il giorno si cambia dal menu a tendina della tappa
 - Ottimizzazione automatica dell'ordine delle tappe di un giorno (euristica nearest-neighbor sulla distanza in linea d'aria, prima tappa fissa come punto di partenza)
 - Eliminazione di un viaggio (con conferma) dal menu del viaggio in alto
+- Duplicazione di un viaggio come modello (tappe incluse, date azzerate) dal menu del viaggio in alto
+- Su mobile, swipe su una tappa per modificarla/eliminarla rapidamente, oltre al menu "..."
 - Preferenza "evita pedaggi" per singola tratta (vedi limiti sotto), costo pedaggio manuale per tratta separato dal costo carburante
 - Previsioni meteo per ogni giorno del viaggio (Open-Meteo, in base alla prima tappa del giorno)
 - Mappa con marker colorati per giorno, filtri per giorno/categoria, vista giorno singolo o intero viaggio

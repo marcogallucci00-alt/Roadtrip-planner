@@ -88,6 +88,39 @@ export async function deleteTrip(id) {
   }
 }
 
+export async function duplicateTrip(id) {
+  const original = get(trips).find((t) => t.id === id);
+  if (!original) return;
+  const now = Date.now();
+  const newTripId = newId();
+  const copy = {
+    ...original,
+    id: newTripId,
+    name: `${original.name} (copia)`,
+    // Dates don't carry over: a duplicated trip is a template for a future
+    // trip, and reusing the same dates would silently double-book them.
+    startDate: null,
+    endDate: null,
+    createdAt: now,
+    updatedAt: now,
+  };
+  await put('trips', copy);
+  trips.update((list) => [copy, ...list]);
+
+  const originalStops = await getAllByIndex('stops', 'by-trip', id);
+  const stopCopies = originalStops.map((s) => ({
+    ...s,
+    id: newId(),
+    tripId: newTripId,
+    createdAt: now,
+    updatedAt: now,
+  }));
+  await Promise.all(stopCopies.map((s) => put('stops', s)));
+
+  await selectTrip(newTripId);
+  return copy;
+}
+
 function nextOrderForDay(day) {
   const dayStops = get(stops).filter((s) => s.day === day);
   return dayStops.length ? Math.max(...dayStops.map((s) => s.order)) + 1 : 0;

@@ -19,75 +19,201 @@
   let meta = $derived(categoryMeta(stop.category));
   let CategoryIcon = $derived(meta.icon);
   let menuOpen = $state(false);
+
+  // Swipe-to-reveal: drag the card left to expose edit/delete shortcuts
+  // underneath, the mobile-native alternative to the "..." menu.
+  const ACTION_WIDTH = 128;
+  let swipeX = $state(0);
+  let swiping = $state(false);
+  let pointerId = null;
+  let startX = 0;
+  let baseX = 0;
+  let dragged = false;
+
+  function handlePointerDown(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target.closest('[data-dnd-handle], .menu')) return;
+    pointerId = e.pointerId;
+    startX = e.clientX;
+    baseX = swipeX;
+    dragged = false;
+  }
+
+  function handlePointerMove(e) {
+    if (e.pointerId !== pointerId) return;
+    const dx = e.clientX - startX;
+    if (!dragged) {
+      if (Math.abs(dx) < 8) return;
+      dragged = true;
+      swiping = true;
+      e.currentTarget.setPointerCapture(pointerId);
+    }
+    swipeX = Math.min(0, Math.max(-ACTION_WIDTH, baseX + dx));
+    e.preventDefault();
+  }
+
+  function handlePointerUp(e) {
+    if (e.pointerId !== pointerId) return;
+    pointerId = null;
+    swiping = false;
+    if (dragged) {
+      swipeX = swipeX < -ACTION_WIDTH / 2 ? -ACTION_WIDTH : 0;
+    }
+  }
+
+  function closeSwipe() {
+    swipeX = 0;
+  }
+
+  function handleCardClick() {
+    if (dragged) {
+      dragged = false;
+      return;
+    }
+    if (swipeX !== 0) {
+      closeSwipe();
+      return;
+    }
+    onSelect(stop.id);
+  }
 </script>
 
-<div
-  class="stop-card"
-  class:highlighted
-  onclick={() => onSelect(stop.id)}
-  role="button"
-  tabindex="0"
-  onkeydown={(e) => e.key === 'Enter' && onSelect(stop.id)}
->
-  <div class="handle" data-dnd-handle aria-hidden="true"><GripVertical size={15} strokeWidth={1.85} /></div>
-
-  <div class="icon" style="--cat-color: var({meta.colorVar})" aria-hidden="true">
-    <CategoryIcon size={14} strokeWidth={1.85} />
-  </div>
-
-  <div class="body">
-    <div class="top-row">
-      <span class="name">{stop.name}</span>
-      {#if stop.time}<span class="time">{stop.time}</span>{/if}
-    </div>
-    {#if stop.address}<p class="address">{stop.address}</p>{/if}
-    {#if stop.notes}
-      <p class="notes"><StickyNote size={11} strokeWidth={1.85} /> {stop.notes}</p>
-    {/if}
-  </div>
-
-  <div class="menu">
+<div class="stop-card-shell">
+  <div class="swipe-actions" aria-hidden={swipeX === 0}>
     <button
-      class="menu-btn"
-      onclick={(e) => {
-        e.stopPropagation();
-        menuOpen = !menuOpen;
+      type="button"
+      class="swipe-btn edit"
+      onclick={() => {
+        closeSwipe();
+        onEdit(stop.id);
       }}
-      aria-label="Azioni tappa"
+      aria-label="Modifica tappa"
     >
-      <MoreVertical size={15} strokeWidth={1.85} />
+      <Pencil size={17} strokeWidth={1.85} />
     </button>
-    {#if menuOpen}
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="backdrop" onclick={(e) => { e.stopPropagation(); menuOpen = false; }}></div>
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="dropdown" onclick={(e) => e.stopPropagation()}>
-        <button
-          onclick={() => {
-            menuOpen = false;
-            onEdit(stop.id);
-          }}><Pencil size={14} strokeWidth={1.85} /> Modifica</button
-        >
-        <button
-          onclick={() => {
-            menuOpen = false;
-            onDuplicate(stop.id);
-          }}><Copy size={14} strokeWidth={1.85} /> Duplica</button
-        >
-        <button
-          class="danger"
-          onclick={() => {
-            menuOpen = false;
-            onDelete(stop.id);
-          }}><Trash2 size={14} strokeWidth={1.85} /> Elimina</button
-        >
+    <button
+      type="button"
+      class="swipe-btn delete"
+      onclick={() => {
+        closeSwipe();
+        onDelete(stop.id);
+      }}
+      aria-label="Elimina tappa"
+    >
+      <Trash2 size={17} strokeWidth={1.85} />
+    </button>
+  </div>
+
+  <div
+    class="stop-card"
+    class:highlighted
+    class:dragging={swiping}
+    style="--swipe-x: {swipeX}px"
+    onclick={handleCardClick}
+    onpointerdown={handlePointerDown}
+    onpointermove={handlePointerMove}
+    onpointerup={handlePointerUp}
+    onpointercancel={handlePointerUp}
+    role="button"
+    tabindex="0"
+    onkeydown={(e) => e.key === 'Enter' && onSelect(stop.id)}
+  >
+    <div class="handle" data-dnd-handle aria-hidden="true"><GripVertical size={15} strokeWidth={1.85} /></div>
+
+    <div class="icon" style="--cat-color: var({meta.colorVar})" aria-hidden="true">
+      <CategoryIcon size={14} strokeWidth={1.85} />
+    </div>
+
+    <div class="body">
+      <div class="top-row">
+        <span class="name">{stop.name}</span>
+        {#if stop.time}<span class="time">{stop.time}</span>{/if}
       </div>
-    {/if}
+      {#if stop.address}<p class="address">{stop.address}</p>{/if}
+      {#if stop.notes}
+        <p class="notes"><StickyNote size={11} strokeWidth={1.85} /> {stop.notes}</p>
+      {/if}
+    </div>
+
+    <div class="menu">
+      <button
+        class="menu-btn"
+        onclick={(e) => {
+          e.stopPropagation();
+          menuOpen = !menuOpen;
+        }}
+        aria-label="Azioni tappa"
+      >
+        <MoreVertical size={15} strokeWidth={1.85} />
+      </button>
+      {#if menuOpen}
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <div class="backdrop" onclick={(e) => { e.stopPropagation(); menuOpen = false; }}></div>
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <div class="dropdown" onclick={(e) => e.stopPropagation()}>
+          <button
+            onclick={() => {
+              menuOpen = false;
+              onEdit(stop.id);
+            }}><Pencil size={14} strokeWidth={1.85} /> Modifica</button
+          >
+          <button
+            onclick={() => {
+              menuOpen = false;
+              onDuplicate(stop.id);
+            }}><Copy size={14} strokeWidth={1.85} /> Duplica</button
+          >
+          <button
+            class="danger"
+            onclick={() => {
+              menuOpen = false;
+              onDelete(stop.id);
+            }}><Trash2 size={14} strokeWidth={1.85} /> Elimina</button
+          >
+        </div>
+      {/if}
+    </div>
   </div>
 </div>
 
 <style>
+  .stop-card-shell {
+    position: relative;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .swipe-actions {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: flex-end;
+    align-items: stretch;
+    pointer-events: none;
+  }
+  .swipe-actions[aria-hidden='false'] {
+    pointer-events: auto;
+  }
+
+  .swipe-btn {
+    width: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .swipe-btn.edit {
+    background: var(--color-primary);
+  }
+  .swipe-btn.delete {
+    background: var(--color-danger);
+  }
+
   .stop-card {
+    position: relative;
     display: flex;
     align-items: flex-start;
     gap: 0.5rem;
@@ -96,16 +222,22 @@
     border-radius: var(--radius-md);
     padding: 0.6rem 0.55rem;
     cursor: pointer;
+    touch-action: pan-y;
+    transform: translateX(var(--swipe-x, 0px));
     transition:
       border-color var(--dur-fast) var(--ease-out),
       box-shadow var(--dur-fast) var(--ease-out),
-      transform var(--dur-fast) var(--ease-out);
+      transform var(--dur-fast) var(--ease-bounce);
+  }
+
+  .stop-card.dragging {
+    transition: none;
   }
 
   .stop-card:hover {
     border-color: var(--color-border-strong);
     box-shadow: var(--shadow-sm);
-    transform: translateY(-1px);
+    transform: translateX(var(--swipe-x, 0px)) translateY(-1px);
   }
 
   .stop-card.highlighted {

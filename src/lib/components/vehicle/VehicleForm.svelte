@@ -168,7 +168,8 @@
     border: 1px solid var(--color-border-strong);
     background: var(--color-bg);
     color: var(--color-text);
-    font-size: 0.95rem;
+    /* 16px minimum: iOS Safari auto-zooms the page on focus below this size */
+    font-size: 16px;
   }
   input:focus-visible {
     border-color: var(--color-primary);
@@ -177,6 +178,14 @@
   .row {
     display: flex;
     gap: 0.75rem;
+  }
+  .row .field {
+    min-width: 0;
+  }
+  @media (max-width: 420px) {
+    .row {
+      flex-direction: column;
+    }
   }
 
   .price-row {

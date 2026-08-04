@@ -1,5 +1,5 @@
 <script>
-  import { currentTrip, trips, selectTrip, deleteTrip } from '../../stores/tripStore.js';
+  import { currentTrip, trips, selectTrip, deleteTrip, duplicateTrip } from '../../stores/tripStore.js';
   import { pushToast } from '../../stores/uiStore.js';
   import { formatDate } from '../../utils/format.js';
   import ThemeToggle from './ThemeToggle.svelte';
@@ -8,6 +8,7 @@
   import Pencil from '@lucide/svelte/icons/pencil';
   import Plus from '@lucide/svelte/icons/plus';
   import Trash2 from '@lucide/svelte/icons/trash-2';
+  import Copy from '@lucide/svelte/icons/copy';
 
   let { onNewTrip = () => {}, onEditTrip = () => {} } = $props();
   let switcherOpen = $state(false);
@@ -29,6 +30,12 @@
     if (!trip) return;
     await deleteTrip(trip.id);
     pushToast(`"${trip.name}" eliminato`);
+  }
+
+  async function handleDuplicate(trip) {
+    switcherOpen = false;
+    const copy = await duplicateTrip(trip.id);
+    if (copy) pushToast(`"${copy.name}" creato`, { type: 'success' });
   }
 </script>
 
@@ -52,6 +59,9 @@
           <div class="trip-row">
             <button class="trip-option" class:active={trip.id === $currentTrip?.id} onclick={() => pick(trip.id)}>
               {trip.name}
+            </button>
+            <button class="trip-delete trip-duplicate" onclick={() => handleDuplicate(trip)} aria-label="Duplica {trip.name}" title="Duplica come modello">
+              <Copy size={13} strokeWidth={1.85} />
             </button>
             <button class="trip-delete" onclick={() => askDelete(trip)} aria-label="Elimina {trip.name}" title="Elimina viaggio">
               <Trash2 size={13} strokeWidth={1.85} />
@@ -228,5 +238,9 @@
   .trip-delete:hover {
     background: var(--color-danger-soft);
     color: var(--color-danger);
+  }
+  .trip-duplicate:hover {
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
   }
 </style>

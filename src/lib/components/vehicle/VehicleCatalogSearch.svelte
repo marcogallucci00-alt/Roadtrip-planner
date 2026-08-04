@@ -71,10 +71,12 @@
 
   input {
     flex: 1;
+    min-width: 0;
     border: none;
     background: none;
     outline: none;
-    font-size: 0.9rem;
+    /* 16px minimum: iOS Safari auto-zooms the page on focus below this size */
+    font-size: 16px;
     color: var(--color-text);
   }
 
