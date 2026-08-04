@@ -131,10 +131,15 @@
     flex-direction: column;
   }
 
+  /* Phone: one day at a time, switched via the tab strip above the board.
+     Tablet and up (≥640px): all day columns show side by side in a
+     horizontally-scrolling board — there's enough width that flipping
+     through tabs one day at a time would waste the extra space. */
+
   .mobile-tabs {
     display: block;
   }
-  @media (min-width: 900px) {
+  @media (min-width: 640px) {
     .mobile-tabs {
       display: none;
     }
@@ -145,6 +150,11 @@
     min-height: 0;
     display: flex;
     gap: 1rem;
+  }
+  @media (min-width: 640px) {
+    .board-wrap {
+      padding: 0.75rem;
+    }
   }
   @media (min-width: 900px) {
     .board-wrap {
@@ -160,9 +170,13 @@
     overflow-x: auto;
     padding: 0 0.9rem 0.75rem;
   }
-  @media (min-width: 900px) {
+  @media (min-width: 640px) {
     .board {
       padding: 0;
+    }
+  }
+  @media (min-width: 900px) {
+    .board {
       flex: 1 1 56%;
     }
   }
@@ -171,7 +185,7 @@
     flex: 0 0 100%;
     min-width: 0;
   }
-  @media (max-width: 899px) {
+  @media (max-width: 639px) {
     .col {
       display: flex;
       flex-direction: column;
@@ -181,9 +195,9 @@
       display: none;
     }
   }
-  @media (min-width: 900px) {
+  @media (min-width: 640px) {
     .col {
-      flex: 0 0 290px;
+      flex: 0 0 300px;
     }
   }
 

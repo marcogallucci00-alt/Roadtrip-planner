@@ -115,4 +115,10 @@
       padding-bottom: 0;
     }
   }
+
+  @media (max-height: 480px) and (orientation: landscape) {
+    .view {
+      padding-bottom: calc(40px + var(--safe-bottom));
+    }
+  }
 </style>

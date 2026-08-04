@@ -233,24 +233,30 @@
     flex-direction: column;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 640px) {
     .content {
       flex-direction: row;
     }
   }
 
+  /* Tablet: narrower list pane alongside the map. Desktop widens it back out. */
   .list-pane {
     display: none;
   }
-  @media (min-width: 900px) {
+  @media (min-width: 640px) {
     .list-pane {
       display: flex;
       flex-direction: column;
       gap: 0.6rem;
-      width: 320px;
+      width: 260px;
       flex-shrink: 0;
       padding: 0.9rem;
       border-right: 1px solid var(--color-border);
+    }
+  }
+  @media (min-width: 900px) {
+    .list-pane {
+      width: 320px;
     }
   }
 

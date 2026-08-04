@@ -265,6 +265,11 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 0.5rem;
   }
+  @media (min-width: 640px) {
+    .categories {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
 
   .cat-btn {
     display: flex;

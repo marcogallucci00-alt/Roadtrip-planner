@@ -426,6 +426,45 @@ a {
 }
 
 /* ---------------------------------------------------------------------- */
+/* Touch targets: a few icon-only controls are sized for a mouse cursor's  */
+/* precision (24-34px). On a touch device — regardless of viewport width,  */
+/* a phone or a mouse-driven desktop monitor can both be narrow or wide —  */
+/* bump them closer to the ~40-44px tap size touch UIs need.               */
+/* ---------------------------------------------------------------------- */
+
+@media (pointer: coarse) {
+  .menu-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .close {
+    width: 42px;
+    height: 42px;
+  }
+
+  .theme-toggle {
+    width: 42px;
+    height: 42px;
+  }
+
+  .trip-delete {
+    width: 34px;
+    height: 34px;
+  }
+
+  .handle {
+    padding: 0.6rem 0.5rem;
+    margin: -0.6rem 0 -0.6rem -0.5rem;
+  }
+
+  .toast button {
+    padding: 8px;
+    margin: -8px -8px -8px 0;
+  }
+}
+
+/* ---------------------------------------------------------------------- */
 /* Print (itinerario stampabile / compatto)                                */
 /* ---------------------------------------------------------------------- */
 

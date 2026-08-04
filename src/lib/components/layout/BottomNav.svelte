@@ -39,6 +39,17 @@
     }
   }
 
+  /* Phone in landscape: vertical space is scarce, so drop to a slim
+     icon-only bar instead of the portrait icon+label stack. */
+  @media (max-height: 480px) and (orientation: landscape) {
+    .bottom-nav {
+      height: calc(40px + var(--safe-bottom));
+    }
+    .label {
+      display: none;
+    }
+  }
+
   .item {
     flex: 1;
     display: flex;
