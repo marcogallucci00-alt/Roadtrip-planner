@@ -24,6 +24,7 @@
   let time = $state(untrack(() => initial?.time ?? ''));
   let category = $state(untrack(() => initial?.category ?? 'poi'));
   let notes = $state(untrack(() => initial?.notes ?? ''));
+  let tollCost = $state(untrack(() => initial?.tollCost ?? 0));
   let locating = $state(false);
 
   let pinStops = $derived(lat != null && lng != null ? [{ id: 'pin', lat, lng, day, category }] : []);
@@ -56,7 +57,17 @@
   function handleSubmit(e) {
     e.preventDefault();
     if (!canSubmit) return;
-    onSubmit({ name: name.trim(), address, lat, lng, day: Number(day), time: time || null, category, notes });
+    onSubmit({
+      name: name.trim(),
+      address,
+      lat,
+      lng,
+      day: Number(day),
+      time: time || null,
+      category,
+      notes,
+      tollCost: Number(tollCost) || 0,
+    });
   }
 </script>
 
@@ -93,6 +104,12 @@
       <input type="time" bind:value={time} />
     </label>
   </div>
+
+  <label class="field">
+    <span class="label">Pedaggio per la tratta fino a qui (€)</span>
+    <input type="number" bind:value={tollCost} min="0" step="0.5" placeholder="0" />
+    <span class="field-hint">Facoltativo: costo autostradale pagato per arrivare a questa tappa, si somma al costo carburante nel riepilogo</span>
+  </label>
 
   <div class="field">
     <span class="label">Categoria</span>
@@ -177,6 +194,12 @@
   }
   .hint.address {
     color: var(--color-text-muted);
+  }
+
+  .field-hint {
+    font-size: 0.74rem;
+    color: var(--color-text-faint);
+    line-height: 1.4;
   }
 
   .row {

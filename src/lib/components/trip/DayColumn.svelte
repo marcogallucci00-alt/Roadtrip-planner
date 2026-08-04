@@ -9,6 +9,7 @@
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Fuel from '@lucide/svelte/icons/fuel';
+  import Ticket from '@lucide/svelte/icons/ticket';
 
   let {
     day,
@@ -92,8 +93,12 @@
         />
         {#if legs[i]}
           {@const leg = legs[i]}
-          {@const legKey = `${stop.id}-${items[i + 1]?.id}`}
+          {@const destStop = items[i + 1]}
+          {@const legKey = `${stop.id}-${destStop?.id}`}
           {@const expanded = expandedLegs.has(legKey)}
+          {@const tollCost = Number(destStop?.tollCost) || 0}
+          {@const fuelCost = leg.cost?.total || 0}
+          {@const legTotal = fuelCost + tollCost}
           <div class="leg-connector">
             <span class="line" aria-hidden="true"></span>
             {#if leg.status === 'loading'}
@@ -104,30 +109,40 @@
               <button class="leg-summary" onclick={() => toggleLeg(legKey)} aria-expanded={expanded}>
                 <span class="leg-text">
                   {formatKm(leg.distanceKm)} · {formatDuration(leg.durationMin)}
-                  {#if leg.cost}
-                    · {formatCurrency(leg.cost.total)}
+                  {#if legTotal > 0}
+                    · {formatCurrency(legTotal)}
                   {/if}
                   {#if leg.estimated}<span title="Stima in linea d'aria: servizio di routing non raggiungibile">≈</span>{/if}
                 </span>
-                {#if leg.cost || vehicle}
+                {#if leg.cost || vehicle || tollCost > 0}
                   <ChevronDown size={12} strokeWidth={2} class="chevron {expanded ? 'open' : ''}" />
                 {/if}
               </button>
-              {#if expanded && vehicle}
+              {#if expanded}
                 <div class="leg-detail">
-                  <div class="detail-row">
-                    <Fuel size={12} strokeWidth={1.85} />
-                    <span>{fuelAmount(leg.distanceKm)?.toFixed(1)} {fuelTypeMeta(vehicle.fuelType).unit.split('/')[0]} · {vehicle.name}</span>
-                  </div>
-                  {#if leg.cost}
+                  {#if vehicle}
                     <div class="detail-row">
-                      <span class="detail-label">Costo tratta</span>
-                      <span class="detail-value">{formatCurrency(leg.cost.total)}</span>
+                      <Fuel size={12} strokeWidth={1.85} />
+                      <span class="detail-label">Carburante ({fuelAmount(leg.distanceKm)?.toFixed(1)} {fuelTypeMeta(vehicle.fuelType).unit.split('/')[0]})</span>
+                      <span class="detail-value">{formatCurrency(fuelCost)}</span>
                     </div>
-                    {#if vehicle.occupants > 1}
+                  {/if}
+                  {#if tollCost > 0}
+                    <div class="detail-row">
+                      <Ticket size={12} strokeWidth={1.85} />
+                      <span class="detail-label">Pedaggio</span>
+                      <span class="detail-value">{formatCurrency(tollCost)}</span>
+                    </div>
+                  {/if}
+                  {#if legTotal > 0}
+                    <div class="detail-row total">
+                      <span class="detail-label">Totale tratta</span>
+                      <span class="detail-value">{formatCurrency(legTotal)}</span>
+                    </div>
+                    {#if vehicle?.occupants > 1}
                       <div class="detail-row">
                         <span class="detail-label">A persona ({vehicle.occupants})</span>
-                        <span class="detail-value">{formatCurrency(leg.cost.perPerson)}</span>
+                        <span class="detail-value">{formatCurrency(legTotal / vehicle.occupants)}</span>
                       </div>
                     {/if}
                   {/if}
@@ -310,6 +325,19 @@
   .detail-value {
     font-weight: 600;
     color: var(--color-text);
+  }
+
+  .detail-row.total {
+    padding-top: 0.3rem;
+    margin-top: 0.1rem;
+    border-top: 1px solid var(--color-border);
+  }
+  .detail-row.total .detail-label {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .detail-row.total .detail-value {
+    color: var(--color-primary);
   }
 
   .empty {

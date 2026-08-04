@@ -30,8 +30,8 @@ export function reverseGeocodeCountry(lat, lng, opts) {
  * IndexedDB. Falls back to a straight-line estimate (flagged `estimated`)
  * if the routing service is unreachable, so the UI always has a number.
  */
-export async function routeLeg(from, to, { signal, useCache = true } = {}) {
-  const key = legCacheKey(from, to);
+export async function routeLeg(from, to, { signal, useCache = true, avoidTolls = false } = {}) {
+  const key = legCacheKey(from, to, avoidTolls);
 
   if (useCache) {
     const cached = await getOne('routeLegs', key);
@@ -39,7 +39,7 @@ export async function routeLeg(from, to, { signal, useCache = true } = {}) {
   }
 
   try {
-    const result = await osrm.route([from, to], { signal });
+    const result = await osrm.route([from, to], { signal, avoidTolls });
     const record = { key, ...result, cachedAt: Date.now() };
     if (useCache) await put('routeLegs', record);
     return { ...result, estimated: false, fromCache: false };
@@ -63,10 +63,10 @@ export async function routeLeg(from, to, { signal, useCache = true } = {}) {
  * Full ordered-stop road route in one request (for the whole-trip map).
  * Falls back to straight segments between consecutive points on failure.
  */
-export async function routeSequence(points, { signal } = {}) {
+export async function routeSequence(points, { signal, avoidTolls = false } = {}) {
   if (points.length < 2) return { distanceKm: 0, durationMin: 0, geometry: [], estimated: false };
   try {
-    const result = await osrm.route(points, { signal });
+    const result = await osrm.route(points, { signal, avoidTolls });
     return { ...result, estimated: false };
   } catch (err) {
     if (err?.name === 'AbortError') throw err;

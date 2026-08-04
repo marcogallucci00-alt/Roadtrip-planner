@@ -21,7 +21,8 @@ export function estimateDrivingMinutes(km) {
   return (km / AVG_SPEED_KMH) * 60;
 }
 
-export function legCacheKey(from, to) {
+export function legCacheKey(from, to, avoidTolls = false) {
   const round = (n) => n.toFixed(5);
-  return `${round(from.lat)},${round(from.lng)}|${round(to.lat)},${round(to.lng)}`;
+  const suffix = avoidTolls ? '|no-toll' : '';
+  return `${round(from.lat)},${round(from.lng)}|${round(to.lat)},${round(to.lng)}${suffix}`;
 }

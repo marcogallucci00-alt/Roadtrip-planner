@@ -66,9 +66,19 @@
           <span class="stat-label">distanza totale</span>
         </div>
         <div class="stat">
-          <span class="value">{formatCurrency($tripTotals.cost)}</span>
-          <span class="stat-label">costo carburante/energia</span>
+          <span class="value">{formatCurrency($tripTotals.fuelCost)}</span>
+          <span class="stat-label">carburante/energia</span>
         </div>
+        {#if $tripTotals.tollCost > 0}
+          <div class="stat">
+            <span class="value">{formatCurrency($tripTotals.tollCost)}</span>
+            <span class="stat-label">pedaggi</span>
+          </div>
+          <div class="stat">
+            <span class="value total">{formatCurrency($tripTotals.cost)}</span>
+            <span class="stat-label">costo totale</span>
+          </div>
+        {/if}
         {#if $activeVehicle && $activeVehicle.occupants > 1}
           <div class="stat">
             <span class="value">{formatCurrency($tripTotals.cost / $activeVehicle.occupants)}</span>
@@ -178,6 +188,9 @@
     font-size: 1.3rem;
     font-weight: 700;
     letter-spacing: -0.01em;
+  }
+  .value.total {
+    color: var(--color-primary);
   }
 
   .stat-label {

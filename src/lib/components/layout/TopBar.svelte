@@ -1,17 +1,34 @@
 <script>
-  import { currentTrip, trips, selectTrip } from '../../stores/tripStore.js';
+  import { currentTrip, trips, selectTrip, deleteTrip } from '../../stores/tripStore.js';
+  import { pushToast } from '../../stores/uiStore.js';
   import { formatDate } from '../../utils/format.js';
   import ThemeToggle from './ThemeToggle.svelte';
+  import ConfirmDialog from '../ui/ConfirmDialog.svelte';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Pencil from '@lucide/svelte/icons/pencil';
   import Plus from '@lucide/svelte/icons/plus';
+  import Trash2 from '@lucide/svelte/icons/trash-2';
 
   let { onNewTrip = () => {}, onEditTrip = () => {} } = $props();
   let switcherOpen = $state(false);
+  let tripPendingDelete = $state(/** @type {null | {id: string, name: string}} */ (null));
 
   function pick(id) {
     switcherOpen = false;
     if (id !== $currentTrip?.id) selectTrip(id);
+  }
+
+  function askDelete(trip) {
+    switcherOpen = false;
+    tripPendingDelete = trip;
+  }
+
+  async function confirmDelete() {
+    const trip = tripPendingDelete;
+    tripPendingDelete = null;
+    if (!trip) return;
+    await deleteTrip(trip.id);
+    pushToast(`"${trip.name}" eliminato`);
   }
 </script>
 
@@ -32,9 +49,14 @@
       <div class="backdrop" onclick={() => (switcherOpen = false)}></div>
       <div class="dropdown">
         {#each $trips as trip (trip.id)}
-          <button class="trip-option" class:active={trip.id === $currentTrip?.id} onclick={() => pick(trip.id)}>
-            {trip.name}
-          </button>
+          <div class="trip-row">
+            <button class="trip-option" class:active={trip.id === $currentTrip?.id} onclick={() => pick(trip.id)}>
+              {trip.name}
+            </button>
+            <button class="trip-delete" onclick={() => askDelete(trip)} aria-label="Elimina {trip.name}" title="Elimina viaggio">
+              <Trash2 size={13} strokeWidth={1.85} />
+            </button>
+          </div>
         {/each}
         {#if $currentTrip}
           <button
@@ -62,6 +84,16 @@
 
   <ThemeToggle />
 </header>
+
+<ConfirmDialog
+  open={tripPendingDelete !== null}
+  title="Eliminare il viaggio?"
+  message={tripPendingDelete ? `"${tripPendingDelete.name}" e tutte le sue tappe verranno eliminati definitivamente. L'azione non può essere annullata.` : ''}
+  confirmLabel="Elimina"
+  danger={true}
+  onConfirm={confirmDelete}
+  onCancel={() => (tripPendingDelete = null)}
+/>
 
 <style>
   .topbar {
@@ -126,7 +158,7 @@
     position: absolute;
     top: calc(100% + 6px);
     left: 0;
-    min-width: 220px;
+    min-width: 240px;
     background: var(--color-bg-elevated);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
@@ -136,6 +168,12 @@
     flex-direction: column;
     gap: 0.1rem;
     z-index: 46;
+  }
+
+  .trip-row {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
   }
 
   .trip-option {
@@ -152,6 +190,13 @@
     color: var(--color-text);
     cursor: pointer;
   }
+  .trip-row .trip-option {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .trip-option:hover {
     background: var(--color-bg-sunken);
   }
@@ -165,5 +210,23 @@
     border-top: 1px solid var(--color-border);
     margin-top: 0.15rem;
     padding-top: 0.55rem;
+  }
+
+  .trip-delete {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    border: none;
+    background: none;
+    border-radius: var(--radius-sm);
+    color: var(--color-text-faint);
+    cursor: pointer;
+  }
+  .trip-delete:hover {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
   }
 </style>

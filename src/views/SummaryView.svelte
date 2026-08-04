@@ -17,6 +17,7 @@
   import Printer from '@lucide/svelte/icons/printer';
   import Download from '@lucide/svelte/icons/download';
   import Upload from '@lucide/svelte/icons/upload';
+  import Ticket from '@lucide/svelte/icons/ticket';
 
   let fullRoute = $state({ points: [], loading: true, estimated: false });
   let fileInput = $state();
@@ -87,10 +88,25 @@
         <span class="value">{formatDuration($tripTotals.durationMin)}</span>
         <span class="label">tempo di guida</span>
       </div>
-      <div class="stat-card">
-        <span class="value">{formatCurrency($tripTotals.cost)}</span>
-        <span class="label">costo stimato</span>
-      </div>
+      {#if $tripTotals.tollCost > 0}
+        <div class="stat-card">
+          <span class="value">{formatCurrency($tripTotals.fuelCost)}</span>
+          <span class="label">carburante</span>
+        </div>
+        <div class="stat-card">
+          <span class="value">{formatCurrency($tripTotals.tollCost)}</span>
+          <span class="label">pedaggi</span>
+        </div>
+        <div class="stat-card">
+          <span class="value total">{formatCurrency($tripTotals.cost)}</span>
+          <span class="label">costo totale</span>
+        </div>
+      {:else}
+        <div class="stat-card">
+          <span class="value">{formatCurrency($tripTotals.cost)}</span>
+          <span class="label">costo stimato</span>
+        </div>
+      {/if}
     </section>
 
     <div class="actions-row no-print">
@@ -128,7 +144,12 @@
               {#if $currentTrip.startDate}<span class="day-date">· {formatDate(formatDayDate($currentTrip.startDate, idx + 1))}</span>{/if}
             </h3>
             {#if dayStops.length > 1}
-              <span class="day-total">{formatKm($dayTotals[idx]?.distanceKm)} · {formatDuration($dayTotals[idx]?.durationMin)}</span>
+              <span class="day-total">
+                {formatKm($dayTotals[idx]?.distanceKm)} · {formatDuration($dayTotals[idx]?.durationMin)}
+                {#if $dayTotals[idx]?.cost > 0}
+                  · {formatCurrency($dayTotals[idx].cost)}
+                {/if}
+              </span>
             {/if}
           </div>
           {#if dayStops.length === 0}
@@ -141,6 +162,9 @@
                   {#if stop.time}<span class="time">{stop.time}</span>{/if}
                   <span class="cat" aria-hidden="true"><CatIcon size={13} strokeWidth={1.85} /></span>
                   <span class="name">{stop.name}</span>
+                  {#if stop.tollCost > 0}
+                    <span class="toll" title="Pedaggio per questa tratta"><Ticket size={11} strokeWidth={1.85} /> {formatCurrency(stop.tollCost)}</span>
+                  {/if}
                   {#if stop.notes}<span class="notes">— {stop.notes}</span>{/if}
                 </li>
               {/each}
@@ -192,6 +216,9 @@
     font-size: 1.3rem;
     font-weight: 700;
     letter-spacing: -0.01em;
+  }
+  .value.total {
+    color: var(--color-primary);
   }
 
   .label {
@@ -328,5 +355,18 @@
   .notes {
     color: var(--color-text-faint);
     font-size: 0.8rem;
+  }
+
+  .toll {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    background: var(--color-bg-sunken);
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
   }
 </style>

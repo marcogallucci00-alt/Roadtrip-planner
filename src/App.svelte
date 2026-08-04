@@ -10,7 +10,10 @@
   import BottomNav from './lib/components/layout/BottomNav.svelte';
   import ToastHost from './lib/components/ui/ToastHost.svelte';
   import Modal from './lib/components/ui/Modal.svelte';
+  import EmptyState from './lib/components/ui/EmptyState.svelte';
+  import Button from './lib/components/ui/Button.svelte';
   import TripForm from './lib/components/trip/TripForm.svelte';
+  import Compass from '@lucide/svelte/icons/compass';
 
   import PlannerView from './views/PlannerView.svelte';
   import MapFullView from './views/MapFullView.svelte';
@@ -55,6 +58,12 @@
           {#if $currentTrip}
             {@const View = views[$activeView]}
             <View />
+          {:else}
+            <div class="no-trip">
+              <EmptyState icon={Compass} title="Nessun viaggio selezionato" description="Crea un nuovo viaggio per iniziare a pianificare.">
+                <Button onclick={() => (tripModal = 'new')}>Nuovo viaggio</Button>
+              </EmptyState>
+            </div>
           {/if}
         </div>
       </div>
@@ -92,6 +101,13 @@
     flex: 1;
     min-height: 0;
     padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom));
+  }
+
+  .no-trip {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   @media (min-width: 900px) {
