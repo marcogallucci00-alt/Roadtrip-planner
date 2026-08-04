@@ -3,7 +3,7 @@
   import { dndzone } from 'svelte-dnd-action';
   import { flip } from 'svelte/animate';
   import StopCard from './StopCard.svelte';
-  import { formatKm, formatDuration, formatCurrency, formatDayDate, formatDate } from '../../utils/format.js';
+  import { formatKm, formatDuration, formatCurrency, formatDayDate, formatDate, dayColorVar } from '../../utils/format.js';
   import { fuelTypeMeta } from '../../stores/vehicleStore.js';
   import Plus from '@lucide/svelte/icons/plus';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
@@ -57,9 +57,9 @@
 </script>
 
 <section class="day-column">
-  <header>
+  <header style="--day-color: {dayColorVar(day)}">
     <div class="title">
-      <span class="day-num">Giorno {day}</span>
+      <span class="day-num"><span class="day-dot" aria-hidden="true"></span>Giorno {day}</span>
       {#if dateLabel}<span class="date">{dateLabel}</span>{/if}
     </div>
     {#if totals}
@@ -186,8 +186,19 @@
   }
 
   .day-num {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
     font-weight: 700;
     font-size: 0.88rem;
+  }
+
+  .day-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--day-color);
+    flex-shrink: 0;
   }
 
   .date {

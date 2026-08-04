@@ -55,11 +55,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     border-radius: var(--radius-sm);
-    background: var(--color-primary);
+    background: var(--gradient-accent);
     color: #fff;
+    box-shadow: var(--shadow-glow-accent);
     flex-shrink: 0;
   }
   .name {
@@ -76,6 +77,7 @@
   }
 
   .item {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.65rem;
@@ -90,18 +92,32 @@
     text-align: left;
     transition:
       background var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
+      color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
   }
 
   .item:hover {
     background: var(--color-bg-sunken);
     color: var(--color-text);
+    transform: translateX(1px);
   }
 
   .item.active {
     background: var(--color-primary-soft);
     color: var(--color-primary);
-    font-weight: 600;
+    font-weight: 700;
+  }
+
+  .item.active::before {
+    content: '';
+    position: absolute;
+    left: -0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 60%;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--gradient-accent);
   }
 
   .icon {

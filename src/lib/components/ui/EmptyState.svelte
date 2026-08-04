@@ -31,12 +31,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
-    border-radius: var(--radius-md);
-    background: var(--color-bg-sunken);
-    color: var(--color-text-faint);
-    margin-bottom: 0.4rem;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-lg);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    margin-bottom: 0.5rem;
   }
 
   h3 {

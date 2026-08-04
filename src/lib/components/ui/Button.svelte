@@ -1,6 +1,6 @@
 <script>
   let {
-    variant = 'primary', // primary | secondary | ghost | danger
+    variant = 'primary', // primary | accent | secondary | ghost | danger
     size = 'md', // sm | md | lg
     fullWidth = false,
     iconOnly = false,
@@ -44,7 +44,7 @@
   }
 
   .btn:active:not(:disabled) {
-    transform: scale(0.97);
+    transform: scale(0.96);
   }
 
   .btn:disabled {
@@ -81,13 +81,23 @@
   }
 
   .primary {
-    background: var(--color-primary);
+    background: var(--gradient-primary);
     color: var(--color-on-primary);
     box-shadow: var(--shadow-sm);
   }
   .primary:hover:not(:disabled) {
-    background: var(--color-primary-hover);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-glow-primary);
+    transform: translateY(-1px);
+  }
+
+  .accent {
+    background: var(--gradient-accent);
+    color: var(--color-on-accent);
+    box-shadow: var(--shadow-sm);
+  }
+  .accent:hover:not(:disabled) {
+    box-shadow: var(--shadow-glow-accent);
+    transform: translateY(-1px);
   }
 
   .secondary {
@@ -97,6 +107,7 @@
   }
   .secondary:hover:not(:disabled) {
     background: var(--color-bg-sunken);
+    box-shadow: var(--shadow-sm);
   }
 
   .ghost {

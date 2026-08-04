@@ -157,19 +157,49 @@
   }
 
   .summary-card {
-    background: var(--color-bg-elevated);
-    border: 1px solid var(--color-border);
-    border-left: 3px solid var(--color-primary);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-primary) 55%, #142c56 100%);
     border-radius: var(--radius-lg);
-    padding: 1rem 1.1rem;
+    padding: 1.25rem 1.3rem;
     display: flex;
     flex-direction: column;
     gap: 0.55rem;
+    color: #fff;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .summary-card::before {
+    content: '';
+    position: absolute;
+    top: -40%;
+    right: -15%;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--color-accent) 0%, transparent 72%);
+    opacity: 0.5;
+    filter: blur(10px);
+    pointer-events: none;
+  }
+
+  .summary-card h2,
+  .summary-card .using,
+  .summary-card .stats,
+  .summary-card .hint {
+    position: relative;
+  }
+
+  .summary-card h2 {
+    color: #fff;
   }
 
   .using {
     font-size: 0.8rem;
-    color: var(--color-text-muted);
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .using strong {
+    color: #fff;
   }
 
   .stats {
@@ -185,23 +215,24 @@
   }
 
   .value {
-    font-size: 1.3rem;
+    font-size: 1.4rem;
     font-weight: 700;
     letter-spacing: -0.01em;
+    color: #fff;
   }
   .value.total {
-    color: var(--color-primary);
+    color: var(--color-gold);
   }
 
   .stat-label {
     font-size: 0.73rem;
-    color: var(--color-text-faint);
+    color: rgba(255, 255, 255, 0.6);
     font-weight: 500;
   }
 
   .hint {
     font-size: 0.76rem;
-    color: var(--color-text-faint);
+    color: rgba(255, 255, 255, 0.6);
   }
 
   .list-header {
@@ -239,19 +270,28 @@
     border-radius: var(--radius-lg);
     padding: 0.8rem 0.9rem;
     flex-wrap: wrap;
+    transition:
+      box-shadow var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out),
+      border-color var(--dur-base) var(--ease-out);
+  }
+  .vehicle-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
   }
   .vehicle-card.active {
     border-color: var(--color-primary);
+    box-shadow: var(--shadow-sm);
   }
 
   .icon {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--color-bg-sunken);
+    background: var(--color-primary-soft);
     border-radius: var(--radius-md);
     color: var(--color-primary);
   }
@@ -298,7 +338,7 @@
     padding: 0.4rem 0.65rem;
     border-radius: var(--radius-sm);
     border: none;
-    background: var(--color-primary);
+    background: var(--gradient-primary);
     color: var(--color-on-primary);
     font-weight: 600;
     font-size: 0.75rem;

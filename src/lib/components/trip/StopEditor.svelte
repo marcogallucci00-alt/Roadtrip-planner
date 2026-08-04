@@ -269,7 +269,7 @@
   }
 
   .submit {
-    background: var(--color-primary);
+    background: var(--gradient-primary);
     color: var(--color-on-primary);
     border: none;
     padding: 0.6rem 1.3rem;

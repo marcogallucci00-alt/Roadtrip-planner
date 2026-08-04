@@ -44,7 +44,7 @@
   }
 
   .confirm {
-    background: var(--color-primary);
+    background: var(--gradient-primary);
     color: var(--color-on-primary);
   }
   .confirm.danger {

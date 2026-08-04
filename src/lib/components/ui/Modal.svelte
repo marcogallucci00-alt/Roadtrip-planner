@@ -1,5 +1,6 @@
 <script>
   import { fade, fly } from 'svelte/transition';
+  import { backOut } from 'svelte/easing';
   import X from '@lucide/svelte/icons/x';
 
   let { open = false, title = '', onclose = () => {}, children, footer = undefined, size = 'md' } = $props();
@@ -20,7 +21,7 @@
       aria-modal="true"
       aria-label={title}
       tabindex="-1"
-      transition:fly={{ y: 24, duration: 220, opacity: 0 }}
+      transition:fly={{ y: 28, duration: 380, opacity: 0, easing: backOut }}
     >
       <header>
         <h2>{title}</h2>

@@ -29,6 +29,7 @@
     display: flex;
     background: var(--color-bg-elevated);
     border-top: 1px solid var(--color-border);
+    box-shadow: 0 -4px 20px rgba(31, 62, 114, 0.06);
     z-index: 50;
   }
 
@@ -44,7 +45,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.15rem;
+    gap: 0.2rem;
     background: none;
     border: none;
     color: var(--color-text-faint);
@@ -56,9 +57,23 @@
 
   .icon {
     display: flex;
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-full);
+    transition:
+      background var(--dur-base) var(--ease-bounce),
+      transform var(--dur-base) var(--ease-bounce);
   }
 
   .item.active {
     color: var(--color-primary);
+  }
+
+  .item.active .icon {
+    background: var(--color-primary-soft);
+    transform: translateY(-2px) scale(1.08);
+  }
+
+  .item:active .icon {
+    transform: scale(0.92);
   }
 </style>

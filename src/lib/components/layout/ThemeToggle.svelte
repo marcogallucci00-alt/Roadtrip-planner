@@ -31,7 +31,11 @@
       color var(--dur-fast) var(--ease-out);
   }
   .theme-toggle:hover {
-    background: var(--color-bg-sunken);
-    color: var(--color-text);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+  }
+  .theme-toggle:active {
+    transform: rotate(-20deg) scale(0.92);
+    transition: transform var(--dur-fast) var(--ease-bounce);
   }
 </style>

@@ -52,14 +52,14 @@ export function dayColorVar(dayIndex) {
 // too because Leaflet's canvas/SVG renderers need a resolvable color, not a
 // var() reference.
 export const DAY_COLORS_HEX = [
-  '#3454d1',
-  '#2c8f7a',
-  '#7a5fc4',
-  '#b4780a',
-  '#2b8fae',
-  '#b1507e',
-  '#4c8f43',
-  '#78706a',
+  '#1f3e72',
+  '#ff6f5e',
+  '#7c5cbf',
+  '#d3900f',
+  '#1b8a83',
+  '#e0567c',
+  '#3f8f5c',
+  '#c1652f',
 ];
 
 export function dayColorHex(dayIndex) {

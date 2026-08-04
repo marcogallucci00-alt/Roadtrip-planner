@@ -271,7 +271,7 @@
     padding: 0.65rem 1rem;
     border-radius: var(--radius-full);
     border: none;
-    background: var(--color-primary);
+    background: var(--gradient-primary);
     color: var(--color-on-primary);
     font-weight: 600;
     font-size: 0.85rem;

@@ -202,7 +202,7 @@
     padding: 0.8rem;
     border-radius: var(--radius-md);
     border: none;
-    background: var(--color-primary);
+    background: var(--gradient-primary);
     color: var(--color-on-primary);
     font-weight: 700;
     font-size: 0.95rem;
