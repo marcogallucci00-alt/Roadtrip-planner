@@ -10,6 +10,7 @@ Gira interamente **lato client** — nessun account, nessun backend proprio. Tut
 - **IndexedDB** (via [`idb`](https://github.com/jakearchibald/idb)) per la persistenza automatica di viaggi, tappe e veicoli
 - **Leaflet.js** + tile **CARTO Voyager/Dark Matter** (basemap gratuiti costruiti su dati OpenStreetMap, chiaro/scuro in base al tema dell'app) per la mappa
 - **OSRM** (server demo pubblico) per il calcolo dei percorsi auto, **Nominatim** per il geocoding — entrambi dietro `src/lib/services/routingService.js`, un livello di astrazione pensato per essere sostituito con un provider a pagamento senza toccare il resto dell'app
+- **Open-Meteo** (gratuito, senza chiave) per le previsioni meteo di ogni giorno del viaggio
 - **svelte-dnd-action** per il drag & drop delle tappe
 - **vite-plugin-pwa** (Workbox) per manifest, service worker e cache offline dei tile mappa
 
@@ -85,6 +86,10 @@ src/
 - Tappe con nome, indirizzo, coordinate, giorno, orario indicativo, categoria (tappa notte / punto interesse / ristorante / tappa tecnica), note
 - Aggiunta tappe via ricerca indirizzo o click diretto sulla mappa
 - Drag & drop per riordinare le tappe nel giorno e spostarle tra giorni (desktop); su mobile il giorno si cambia dal menu a tendina della tappa
+- Ottimizzazione automatica dell'ordine delle tappe di un giorno (euristica nearest-neighbor sulla distanza in linea d'aria, prima tappa fissa come punto di partenza)
+- Eliminazione di un viaggio (con conferma) dal menu del viaggio in alto
+- Preferenza "evita pedaggi" per singola tratta (vedi limiti sotto), costo pedaggio manuale per tratta separato dal costo carburante
+- Previsioni meteo per ogni giorno del viaggio (Open-Meteo, in base alla prima tappa del giorno)
 - Mappa con marker colorati per giorno, filtri per giorno/categoria, vista giorno singolo o intero viaggio
 - Veicolo personale (benzina, diesel, GPL, elettrico) con consumo/prezzo configurabili, costo calcolato per tratta, giorno e viaggio, anche pro capite
 - Ricerca modello auto in un database di riferimento integrato (`src/lib/data/vehicleCatalog.js`, ~140 modelli) che precompila alimentazione e consumo — valori indicativi, sempre modificabili
@@ -99,8 +104,9 @@ Questa app usa i server **demo pubblici** di OSRM e Nominatim: gratuiti, senza c
 
 - **Nominatim** (`nominatim.openstreetmap.org`): policy di utilizzo che limita le richieste a ~1/secondo; l'app serializza le chiamate rispettando questo limite e mette in coda le ricerche con debounce. Con molti utenti o ricerche molto frequenti conviene passare a un provider a pagamento (es. **LocationIQ**, **Mapbox Geocoding**, **Geoapify**) o a un'istanza Nominatim self-hosted.
 - **OSRM demo** (`router.project-osrm.org`): nessuna garanzia di uptime/SLA, può essere lento o non rispondere, specialmente su richieste con molte tappe (percorso completo del viaggio). L'app gestisce questo con un **timeout di sicurezza** (12s) e un **fallback automatico** a una stima in linea d'aria (distanza haversine) quando il servizio non risponde, così l'interfaccia non resta mai bloccata — ma i tempi/distanze mostrati in quel caso sono solo stime (segnalate con "≈"). Per affidabilità in produzione: **OSRM self-hosted** (dati OpenStreetMap gratuiti, solo costo del server) oppure provider a pagamento come **Mapbox Directions**, **Google Routes API**, **GraphHopper**.
-- **Evita pedaggi**: il profilo auto del server demo pubblico di OSRM **non supporta** il parametro `exclude=toll` (risponde con errore "Exclude flag combination is not supported"), quindi l'opzione "Evita autostrade a pedaggio" al momento non ha effetto sul percorso calcolato — l'app lo rileva e mostra comunque il percorso migliore disponibile, senza bloccarsi. Funzionerebbe automaticamente con un'istanza OSRM self-hosted con profilo configurato per le classi escludibili, o con un provider a pagamento (es. Mapbox Directions supporta `exclude=toll` nativamente).
+- **Evita pedaggi**: il profilo auto del server demo pubblico di OSRM **non supporta** il parametro `exclude=toll` né `alternatives=true` per ottenere un percorso alternativo (risponde con errore "Exclude flag combination is not supported", verificato anche per le alternative), quindi l'opzione "Evita pedaggi per questa tratta" (impostabile per singola tappa) al momento non ha effetto sul percorso calcolato — l'app lo rileva e mostra comunque il percorso migliore disponibile, senza bloccarsi. Funzionerebbe automaticamente con un'istanza OSRM self-hosted con profilo configurato per le classi escludibili, o con un provider a pagamento (es. Mapbox Directions supporta `exclude=toll` nativamente).
 - **Tile mappa** (CARTO Voyager/Dark Matter, basati su OpenStreetMap): gratuiti per uso leggero; per un'app con molti utenti è consigliato un provider di tile dedicato (es. **MapTiler**, **Stadia Maps**, **Mapbox**) anche gratuito nei piani base.
+- **Meteo** (`api.open-meteo.com`): copre circa 3 mesi indietro e ~15 giorni in avanti rispetto a oggi — per viaggi pianificati con più anticipo semplicemente non mostra la previsione (nessun errore, nessun dato inventato). Nessun limite di chiave/traffico per uso leggero.
 
 Per cambiare provider, basta scrivere un nuovo modulo in `src/lib/services/` con la stessa interfaccia (`geocode`, `reverseGeocode`, `route`/`routeSequence`) e aggiornare `routingService.js` — il resto dell'app non cambia.
 

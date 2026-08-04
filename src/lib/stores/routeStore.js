@@ -1,5 +1,5 @@
 import { writable, derived, get } from 'svelte/store';
-import { stopsByDay, currentTrip } from './tripStore.js';
+import { stopsByDay } from './tripStore.js';
 import { activeVehicle } from './vehicleStore.js';
 import { routeLeg } from '../services/routingService.js';
 import { legCost } from '../services/vehicleService.js';
@@ -10,7 +10,7 @@ export const legResults = writable(new Map());
 
 let token = 0;
 
-async function recompute(daysGroups, vehicle, avoidTolls) {
+async function recompute(daysGroups, vehicle) {
   const myToken = ++token;
   const pairs = [];
   for (const dayStops of daysGroups) {
@@ -20,7 +20,7 @@ async function recompute(daysGroups, vehicle, avoidTolls) {
   legResults.update((map) => {
     const next = new Map(map);
     for (const [a, b] of pairs) {
-      const key = legCacheKey(a, b, avoidTolls);
+      const key = legCacheKey(a, b, !!b.avoidTolls);
       if (!next.has(key)) next.set(key, { status: 'loading' });
     }
     return next;
@@ -28,6 +28,7 @@ async function recompute(daysGroups, vehicle, avoidTolls) {
 
   for (const [a, b] of pairs) {
     if (myToken !== token) return;
+    const avoidTolls = !!b.avoidTolls;
     const key = legCacheKey(a, b, avoidTolls);
     const existing = get(legResults).get(key);
     if (existing?.status === 'done' && existing.vehicleId === vehicle?.id) continue;
@@ -53,29 +54,18 @@ async function recompute(daysGroups, vehicle, avoidTolls) {
 }
 
 function triggerRecompute() {
-  recompute(get(stopsByDay), get(activeVehicle), !!get(currentTrip)?.avoidTolls);
+  recompute(get(stopsByDay), get(activeVehicle));
 }
 
 stopsByDay.subscribe(triggerRecompute);
 activeVehicle.subscribe(triggerRecompute);
-currentTrip.subscribe((trip) => {
-  // Only re-trigger when the avoidTolls flag itself actually changes —
-  // currentTrip fires on every trip field edit, and re-routing on every
-  // unrelated change (name, dates, vehicle...) would be wasteful.
-  const value = !!trip?.avoidTolls;
-  if (value !== triggerRecompute._lastAvoidTolls) {
-    triggerRecompute._lastAvoidTolls = value;
-    triggerRecompute();
-  }
-});
 
 /** Per-day array of leg results aligned with consecutive stop pairs. */
-export const dayLegs = derived([stopsByDay, legResults, currentTrip], ([$days, $legs, $trip]) =>
+export const dayLegs = derived([stopsByDay, legResults], ([$days, $legs]) =>
   $days.map((dayStops) => {
     const legs = [];
-    const avoidTolls = !!$trip?.avoidTolls;
     for (let i = 0; i < dayStops.length - 1; i++) {
-      const key = legCacheKey(dayStops[i], dayStops[i + 1], avoidTolls);
+      const key = legCacheKey(dayStops[i], dayStops[i + 1], !!dayStops[i + 1].avoidTolls);
       legs.push({ from: dayStops[i], to: dayStops[i + 1], ...($legs.get(key) ?? { status: 'loading' }) });
     }
     return legs;

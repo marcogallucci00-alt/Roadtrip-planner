@@ -1,6 +1,7 @@
 <script>
   import { currentTrip, stopsByDay, stops, addStop, updateStop, deleteStop, duplicateStop, applyDayOrder } from '../lib/stores/tripStore.js';
   import { dayLegs, dayTotals } from '../lib/stores/routeStore.js';
+  import { dayWeather } from '../lib/stores/weatherStore.js';
   import { activeVehicle } from '../lib/stores/vehicleStore.js';
   import { highlightedStopId, pushToast } from '../lib/stores/uiStore.js';
   import DayColumn from '../lib/components/trip/DayColumn.svelte';
@@ -9,6 +10,7 @@
   import Modal from '../lib/components/ui/Modal.svelte';
   import StopEditor from '../lib/components/trip/StopEditor.svelte';
   import { dayColorHex } from '../lib/utils/format.js';
+  import { optimizeStopOrder } from '../lib/utils/optimize.js';
 
   let activeDay = $state(1);
   let editorState = $state(/** @type {null | {mode:'new', day:number} | {mode:'edit', stop:object}} */ (null));
@@ -50,6 +52,13 @@
     highlightedStopId.set(id === $highlightedStopId ? null : id);
   }
 
+  async function handleOptimize(day) {
+    const dayStops = $stopsByDay[day - 1] ?? [];
+    const optimized = optimizeStopOrder(dayStops);
+    await applyDayOrder(day, optimized);
+    pushToast('Ordine delle tappe ottimizzato', { type: 'success' });
+  }
+
   let mapRoutes = $derived(
     $dayLegs
       .map((legs) => ({ points: legs.flatMap((l) => l.geometry ?? []) }))
@@ -74,6 +83,7 @@
               stops={dayStops}
               legs={$dayLegs[idx] ?? []}
               totals={$dayTotals[idx]}
+              weather={$dayWeather[idx]}
               vehicle={$activeVehicle}
               startDate={$currentTrip.startDate}
               highlightedId={$highlightedStopId}
@@ -83,6 +93,7 @@
               onDeleteStop={handleDelete}
               onReorder={applyDayOrder}
               onAddStop={openNew}
+              onOptimize={handleOptimize}
             />
           </div>
         {/each}

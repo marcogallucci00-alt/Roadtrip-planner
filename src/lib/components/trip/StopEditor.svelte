@@ -25,6 +25,7 @@
   let category = $state(untrack(() => initial?.category ?? 'poi'));
   let notes = $state(untrack(() => initial?.notes ?? ''));
   let tollCost = $state(untrack(() => initial?.tollCost ?? 0));
+  let avoidTolls = $state(untrack(() => initial?.avoidTolls ?? false));
   let locating = $state(false);
 
   let pinStops = $derived(lat != null && lng != null ? [{ id: 'pin', lat, lng, day, category }] : []);
@@ -67,6 +68,7 @@
       category,
       notes,
       tollCost: Number(tollCost) || 0,
+      avoidTolls,
     });
   }
 </script>
@@ -109,6 +111,17 @@
     <span class="label">Pedaggio per la tratta fino a qui (€)</span>
     <input type="number" bind:value={tollCost} min="0" step="0.5" placeholder="0" />
     <span class="field-hint">Facoltativo: costo autostradale pagato per arrivare a questa tappa, si somma al costo carburante nel riepilogo</span>
+  </label>
+
+  <label class="toll-toggle">
+    <input type="checkbox" bind:checked={avoidTolls} />
+    <span class="toll-text">
+      <span class="toll-title">Evita pedaggi per questa tratta</span>
+      <span class="toll-desc"
+        >Chiede al servizio di routing gratuito un percorso senza autostrade a pedaggio per arrivare qui. Non è
+        garantito: se non disponibile, viene mostrato comunque il percorso migliore.</span
+      >
+    </span>
   </label>
 
   <div class="field">
@@ -198,6 +211,43 @@
 
   .field-hint {
     font-size: 0.74rem;
+    color: var(--color-text-faint);
+    line-height: 1.4;
+  }
+
+  .toll-toggle {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.7rem 0.75rem;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-sunken);
+    cursor: pointer;
+  }
+
+  .toll-toggle input {
+    width: 16px;
+    height: 16px;
+    margin-top: 0.15rem;
+    accent-color: var(--color-primary);
+    flex-shrink: 0;
+  }
+
+  .toll-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .toll-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .toll-desc {
+    font-size: 0.76rem;
+    font-weight: 500;
     color: var(--color-text-faint);
     line-height: 1.4;
   }

@@ -46,7 +46,7 @@ export async function selectTrip(id) {
   isLoading.set(false);
 }
 
-export async function createTrip({ name, startDate, endDate, daysCount, avoidTolls }) {
+export async function createTrip({ name, startDate, endDate, daysCount }) {
   const now = Date.now();
   const trip = {
     id: newId(),
@@ -55,7 +55,6 @@ export async function createTrip({ name, startDate, endDate, daysCount, avoidTol
     endDate: endDate || null,
     daysCount: Math.max(1, daysCount || 1),
     activeVehicleId: null,
-    avoidTolls: !!avoidTolls,
     createdAt: now,
     updatedAt: now,
   };
@@ -94,7 +93,7 @@ function nextOrderForDay(day) {
   return dayStops.length ? Math.max(...dayStops.map((s) => s.order)) + 1 : 0;
 }
 
-export async function addStop({ name, address, lat, lng, day, time, category, notes, tollCost }) {
+export async function addStop({ name, address, lat, lng, day, time, category, notes, tollCost, avoidTolls }) {
   const trip = get(currentTrip);
   if (!trip) throw new Error('Nessun viaggio attivo');
   const now = Date.now();
@@ -111,6 +110,7 @@ export async function addStop({ name, address, lat, lng, day, time, category, no
     category: category || 'poi',
     notes: notes || '',
     tollCost: Number(tollCost) || 0,
+    avoidTolls: !!avoidTolls,
     createdAt: now,
     updatedAt: now,
   };

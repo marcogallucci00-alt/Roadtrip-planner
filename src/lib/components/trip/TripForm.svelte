@@ -14,7 +14,6 @@
   let startDate = $state(untrack(() => initial.startDate ?? ''));
   let endDate = $state(untrack(() => initial.endDate ?? ''));
   let manualDays = $state(untrack(() => initial.daysCount ?? 5));
-  let avoidTolls = $state(untrack(() => initial.avoidTolls ?? false));
 
   let computedDays = $derived.by(() => {
     if (!useDates || !startDate || !endDate) return null;
@@ -35,7 +34,6 @@
       startDate: useDates ? startDate : null,
       endDate: useDates ? endDate : null,
       daysCount,
-      avoidTolls,
     });
   }
 </script>
@@ -73,17 +71,6 @@
       <input type="number" bind:value={manualDays} min="1" max="60" required />
     </label>
   {/if}
-
-  <label class="toll-toggle">
-    <input type="checkbox" bind:checked={avoidTolls} />
-    <span class="toll-text">
-      <span class="toll-title">Evita autostrade a pedaggio</span>
-      <span class="toll-desc"
-        >Chiede al servizio di routing gratuito un percorso senza autostrade a pedaggio. Non è garantito per ogni
-        tratta: se non disponibile, verrà mostrato comunque il percorso migliore.</span
-      >
-    </span>
-  </label>
 
   <button type="submit" class="submit" disabled={!canSubmit}>{submitLabel}</button>
 </form>
@@ -158,43 +145,6 @@
   }
   .hint.error {
     color: var(--color-danger);
-  }
-
-  .toll-toggle {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.65rem;
-    padding: 0.7rem 0.75rem;
-    border-radius: var(--radius-md);
-    background: var(--color-bg-sunken);
-    cursor: pointer;
-  }
-
-  .toll-toggle input {
-    width: 16px;
-    height: 16px;
-    margin-top: 0.15rem;
-    accent-color: var(--color-primary);
-    flex-shrink: 0;
-  }
-
-  .toll-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-  }
-
-  .toll-title {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--color-text);
-  }
-
-  .toll-desc {
-    font-size: 0.76rem;
-    font-weight: 500;
-    color: var(--color-text-faint);
-    line-height: 1.4;
   }
 
   .submit {

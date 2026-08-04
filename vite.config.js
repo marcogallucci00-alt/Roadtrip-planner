@@ -73,6 +73,17 @@ export default defineConfig({
               networkTimeoutSeconds: 8,
             },
           },
+          {
+            // Open-Meteo forecasts: short cache so a recently-seen forecast still shows offline.
+            urlPattern: /^https:\/\/api\.open-meteo\.com\/.*/i,
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'weather-cache',
+              expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 6 },
+              cacheableResponse: { statuses: [0, 200] },
+              networkTimeoutSeconds: 8,
+            },
+          },
         ],
       },
     }),

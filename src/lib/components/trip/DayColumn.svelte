@@ -10,6 +10,8 @@
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Fuel from '@lucide/svelte/icons/fuel';
   import Ticket from '@lucide/svelte/icons/ticket';
+  import WandSparkles from '@lucide/svelte/icons/wand-sparkles';
+  import { weatherCodeMeta } from '../../services/weatherService.js';
 
   let {
     day,
@@ -17,6 +19,7 @@
     legs = [],
     totals = null,
     vehicle = null,
+    weather = null,
     startDate = null,
     highlightedId = null,
     onSelectStop = () => {},
@@ -25,6 +28,7 @@
     onDeleteStop = () => {},
     onReorder = () => {},
     onAddStop = () => {},
+    onOptimize = () => {},
   } = $props();
 
   let items = $state(untrack(() => stops));
@@ -60,7 +64,16 @@
   <header style="--day-color: {dayColorVar(day)}">
     <div class="title">
       <span class="day-num"><span class="day-dot" aria-hidden="true"></span>Giorno {day}</span>
-      {#if dateLabel}<span class="date">{dateLabel}</span>{/if}
+      <span class="subline">
+        {#if dateLabel}<span class="date">{dateLabel}</span>{/if}
+        {#if weather?.status === 'done'}
+          {@const WeatherIcon = weatherCodeMeta(weather.code).icon}
+          <span class="weather" title={weatherCodeMeta(weather.code).label}>
+            <WeatherIcon size={13} strokeWidth={1.85} />
+            {weather.tempMax}°<span class="temp-min">/{weather.tempMin}°</span>
+          </span>
+        {/if}
+      </span>
     </div>
     {#if totals}
       <div class="totals">
@@ -79,6 +92,14 @@
       </div>
     {/if}
   </header>
+
+  {#if items.length >= 3}
+    <div class="actions-bar">
+      <button class="optimize-btn" onclick={() => onOptimize(day)}>
+        <WandSparkles size={13} strokeWidth={1.85} /> Ottimizza ordine
+      </button>
+    </div>
+  {/if}
 
   <div class="list scroll-y" use:dndzone={{ items, flipDurationMs: 180, morphDisabled: true }} onconsider={handleConsider} onfinalize={handleFinalize}>
     {#each items as stop, i (stop.id)}
@@ -201,10 +222,60 @@
     flex-shrink: 0;
   }
 
+  .actions-bar {
+    padding: 0 0.9rem 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .optimize-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: var(--radius-full);
+    border: 1px dashed var(--color-border-strong);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-weight: 600;
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: all var(--dur-fast) var(--ease-out);
+  }
+  .optimize-btn:hover {
+    border-color: var(--color-accent);
+    border-style: solid;
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+
+  .subline {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.1rem;
+  }
+
   .date {
     font-size: 0.72rem;
     color: var(--color-text-faint);
     text-transform: capitalize;
+  }
+
+  .weather {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+  }
+  .weather :global(svg) {
+    color: var(--color-gold);
+  }
+
+  .temp-min {
+    color: var(--color-text-faint);
+    font-weight: 500;
   }
 
   .totals {

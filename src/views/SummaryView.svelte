@@ -2,8 +2,10 @@
   import { untrack } from 'svelte';
   import { currentTrip, stopsByDay, stops as allStops } from '../lib/stores/tripStore.js';
   import { tripTotals, dayTotals } from '../lib/stores/routeStore.js';
+  import { dayWeather } from '../lib/stores/weatherStore.js';
   import { routeSequence } from '../lib/services/routingService.js';
   import { exportTripToFile, importTripFromFile } from '../lib/services/exportService.js';
+  import { weatherCodeMeta } from '../lib/services/weatherService.js';
   import { pushToast } from '../lib/stores/uiStore.js';
   import MapView from '../lib/components/map/MapView.svelte';
   import {
@@ -142,6 +144,14 @@
             <h3>
               Giorno {idx + 1}
               {#if $currentTrip.startDate}<span class="day-date">· {formatDate(formatDayDate($currentTrip.startDate, idx + 1))}</span>{/if}
+              {#if $dayWeather[idx]?.status === 'done'}
+                {@const w = $dayWeather[idx]}
+                {@const WeatherIcon = weatherCodeMeta(w.code).icon}
+                <span class="day-weather no-print" title={weatherCodeMeta(w.code).label}>
+                  <WeatherIcon size={13} strokeWidth={1.85} />
+                  {w.tempMax}°/{w.tempMin}°
+                </span>
+              {/if}
             </h3>
             {#if dayStops.length > 1}
               <span class="day-total">
@@ -319,6 +329,19 @@
     font-weight: 500;
     color: var(--color-text-faint);
     text-transform: capitalize;
+  }
+
+  .day-weather {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    margin-left: 0.5rem;
+    font-weight: 600;
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+  }
+  .day-weather :global(svg) {
+    color: var(--color-gold);
   }
 
   .day-total {
