@@ -149,7 +149,7 @@
         lineJoin: 'round',
       }).addTo(routesLayer);
       L.polyline(r.points, {
-        color: r.color || '#1f3e72',
+        color: r.color || '#ec3013',
         weight,
         opacity: r.opacity ?? 0.95,
         dashArray: r.dashed ? '2 10' : null,

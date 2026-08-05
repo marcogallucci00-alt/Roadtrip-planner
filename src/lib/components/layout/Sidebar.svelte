@@ -57,10 +57,8 @@
     justify-content: center;
     width: 28px;
     height: 28px;
-    border-radius: var(--radius-sm);
-    background: var(--gradient-accent);
-    color: #fff;
-    box-shadow: var(--shadow-glow-accent);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
     flex-shrink: 0;
   }
   .name {

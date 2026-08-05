@@ -201,15 +201,16 @@
     align-items: center;
     justify-content: center;
     border: none;
-    color: #fff;
     cursor: pointer;
     flex-shrink: 0;
   }
   .swipe-btn.edit {
     background: var(--color-primary);
+    color: var(--color-on-primary);
   }
   .swipe-btn.delete {
     background: var(--color-danger);
+    color: var(--color-on-accent);
   }
 
   .stop-card {
@@ -261,9 +262,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--cat-color) 14%, transparent);
-    color: var(--cat-color);
+    background: var(--cat-color);
+    color: var(--color-bg);
     margin-top: 0.05rem;
   }
 

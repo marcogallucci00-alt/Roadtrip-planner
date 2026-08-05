@@ -125,7 +125,7 @@
       <div class="map-box">
         <MapView
           stops={$allStops}
-          routes={fullRoute.points.length > 1 ? [{ points: fullRoute.points, color: '#1f3e72', weight: 5 }] : []}
+          routes={fullRoute.points.length > 1 ? [{ points: fullRoute.points, color: '#ec3013', weight: 5 }] : []}
           emptyHint="Aggiungi almeno due tappe per vedere il percorso completo"
         />
         {#if fullRoute.loading}
@@ -230,11 +230,14 @@
   }
 
   .stat-card:has(.value.total) {
-    background: var(--gradient-primary);
+    background: var(--color-accent);
     border-color: transparent;
   }
   .stat-card:has(.value.total) .label {
-    color: rgba(255, 255, 255, 0.65);
+    color: color-mix(in srgb, var(--color-on-accent) 65%, transparent);
+  }
+  .stat-card:has(.value.total) .value.total {
+    color: var(--color-on-accent);
   }
 
   .value {
@@ -244,6 +247,8 @@
   }
   .value.total {
     color: var(--color-gold);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .label {

@@ -20,13 +20,7 @@
   ];
 </script>
 
-<div class="onboarding" transition:fade={{ duration: 200 }}>
-  <div class="backdrop" aria-hidden="true">
-    <span class="glow glow-coral"></span>
-    <span class="glow glow-gold"></span>
-    <span class="glow glow-blue"></span>
-  </div>
-
+<div class="onboarding" transition:fade={{ duration: 160 }}>
   <div class="stage">
     <div class="hero">
       <div class="brand">
@@ -59,52 +53,7 @@
     inset: 0;
     z-index: 500;
     overflow-y: auto;
-    background: linear-gradient(160deg, #14274d 0%, #0d1b38 55%, #0a1428 100%);
-  }
-
-  .backdrop {
-    position: fixed;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .glow {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(70px);
-    opacity: 0.55;
-    animation: drift 16s ease-in-out infinite alternate;
-  }
-  .glow-coral {
-    width: 420px;
-    height: 420px;
-    top: -10%;
-    right: -8%;
-    background: radial-gradient(circle, var(--color-accent) 0%, transparent 70%);
-  }
-  .glow-gold {
-    width: 320px;
-    height: 320px;
-    bottom: 5%;
-    left: -6%;
-    background: radial-gradient(circle, var(--color-gold) 0%, transparent 70%);
-    animation-delay: -6s;
-  }
-  .glow-blue {
-    width: 380px;
-    height: 380px;
-    bottom: -15%;
-    right: 10%;
-    background: radial-gradient(circle, var(--color-primary-light) 0%, transparent 70%);
-    animation-delay: -11s;
-    opacity: 0.4;
-  }
-
-  @keyframes drift {
-    to {
-      transform: translate(4%, 4%) scale(1.08);
-    }
+    background: #201e1d;
   }
 
   .stage {
@@ -161,10 +110,8 @@
     justify-content: center;
     width: 34px;
     height: 34px;
-    border-radius: var(--radius-sm);
-    background: var(--gradient-accent);
-    color: #fff;
-    box-shadow: var(--shadow-glow-accent);
+    background: var(--color-accent);
+    color: #f3f2f2;
   }
   .name {
     font-weight: 700;

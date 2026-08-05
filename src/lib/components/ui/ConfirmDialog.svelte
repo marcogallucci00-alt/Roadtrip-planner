@@ -49,6 +49,6 @@
   }
   .confirm.danger {
     background: var(--color-danger);
-    color: #fff;
+    color: var(--color-on-accent);
   }
 </style>

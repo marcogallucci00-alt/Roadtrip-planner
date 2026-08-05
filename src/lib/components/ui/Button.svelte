@@ -81,33 +81,28 @@
   }
 
   .primary {
-    background: var(--gradient-primary);
+    background: var(--color-primary);
     color: var(--color-on-primary);
-    box-shadow: var(--shadow-sm);
   }
   .primary:hover:not(:disabled) {
-    box-shadow: var(--shadow-glow-primary);
-    transform: translateY(-1px);
+    background: var(--color-primary-hover);
   }
 
   .accent {
-    background: var(--gradient-accent);
+    background: var(--color-accent);
     color: var(--color-on-accent);
-    box-shadow: var(--shadow-sm);
   }
   .accent:hover:not(:disabled) {
-    box-shadow: var(--shadow-glow-accent);
-    transform: translateY(-1px);
+    background: var(--color-accent-hover);
   }
 
   .secondary {
-    background: var(--color-bg-elevated);
+    background: transparent;
     color: var(--color-text);
-    border-color: var(--color-border-strong);
+    border-color: var(--color-border);
   }
   .secondary:hover:not(:disabled) {
     background: var(--color-bg-sunken);
-    box-shadow: var(--shadow-sm);
   }
 
   .ghost {
@@ -125,6 +120,6 @@
   }
   .danger:hover:not(:disabled) {
     background: var(--color-danger);
-    color: white;
+    color: var(--color-on-accent);
   }
 </style>

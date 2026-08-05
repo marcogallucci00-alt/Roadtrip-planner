@@ -113,7 +113,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 0 1rem;
-    border-bottom: 1px solid var(--color-border);
+    border-bottom: 2px solid var(--color-border);
     background: var(--color-bg-elevated);
     position: relative;
     z-index: 40;

@@ -1,5 +1,5 @@
 import { mount } from 'svelte'
-import '@fontsource-variable/plus-jakarta-sans/wght.css'
+import '@fontsource-variable/archivo/wght.css'
 import 'leaflet/dist/leaflet.css'
 import './app.css'
 import App from './App.svelte'

@@ -52,8 +52,11 @@
 
   .tab.active {
     border-color: var(--dot);
-    color: var(--color-text);
-    background: color-mix(in srgb, var(--dot) 14%, transparent);
+    background: var(--dot);
+    color: var(--color-bg);
+  }
+  .tab.active .dot {
+    background: var(--color-bg);
   }
 
   .dot {

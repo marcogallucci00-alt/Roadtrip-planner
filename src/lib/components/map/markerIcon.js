@@ -15,8 +15,8 @@ function iconSvg(categoryId) {
   return `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
 }
 
-/** Pin-shaped marker colored per day/category, with the stop's category icon. */
-export function stopIcon(color, categoryId, { size = 30, active = false } = {}) {
+/** Flat square marker colored per day/category, with the stop's category icon. */
+export function stopIcon(color, categoryId, { size = 26, active = false } = {}) {
   const scale = active ? 1.14 : 1;
   return L.divIcon({
     className: 'rt-marker',
@@ -25,9 +25,9 @@ export function stopIcon(color, categoryId, { size = 30, active = false } = {}) 
         <span class="rt-pin-icon">${iconSvg(categoryId)}</span>
       </div>
     `,
-    iconSize: [size, size * 1.32],
-    iconAnchor: [size / 2, size * 1.32],
-    popupAnchor: [0, -size * 1.15],
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -size / 2 - 6],
   });
 }
 

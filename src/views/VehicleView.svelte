@@ -159,47 +159,25 @@
   .summary-card {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-primary) 55%, #142c56 100%);
-    border-radius: var(--radius-lg);
+    background: var(--color-accent);
     padding: 1.25rem 1.3rem;
     display: flex;
     flex-direction: column;
     gap: 0.55rem;
-    color: #fff;
-    box-shadow: var(--shadow-lg);
-  }
-
-  .summary-card::before {
-    content: '';
-    position: absolute;
-    top: -40%;
-    right: -15%;
-    width: 220px;
-    height: 220px;
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--color-accent) 0%, transparent 72%);
-    opacity: 0.5;
-    filter: blur(10px);
-    pointer-events: none;
-  }
-
-  .summary-card h2,
-  .summary-card .using,
-  .summary-card .stats,
-  .summary-card .hint {
-    position: relative;
+    color: var(--color-on-accent);
+    box-shadow: var(--shadow-sm);
   }
 
   .summary-card h2 {
-    color: #fff;
+    color: var(--color-on-accent);
   }
 
   .using {
     font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.72);
+    color: color-mix(in srgb, var(--color-on-accent) 75%, transparent);
   }
   .using strong {
-    color: #fff;
+    color: var(--color-on-accent);
   }
 
   .stats {
@@ -218,21 +196,22 @@
     font-size: 1.4rem;
     font-weight: 700;
     letter-spacing: -0.01em;
-    color: #fff;
+    color: var(--color-on-accent);
   }
   .value.total {
-    color: var(--color-gold);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .stat-label {
     font-size: 0.73rem;
-    color: rgba(255, 255, 255, 0.6);
+    color: color-mix(in srgb, var(--color-on-accent) 65%, transparent);
     font-weight: 500;
   }
 
   .hint {
     font-size: 0.76rem;
-    color: rgba(255, 255, 255, 0.6);
+    color: color-mix(in srgb, var(--color-on-accent) 65%, transparent);
   }
 
   .list-header {

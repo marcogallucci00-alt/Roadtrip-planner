@@ -1,7 +1,7 @@
 <script>
   import { toasts, dismissToast } from '../../stores/uiStore.js';
   import { fly } from 'svelte/transition';
-  import { backOut } from 'svelte/easing';
+  import { cubicOut } from 'svelte/easing';
   import X from '@lucide/svelte/icons/x';
   import CircleCheck from '@lucide/svelte/icons/circle-check';
   import CircleAlert from '@lucide/svelte/icons/circle-alert';
@@ -13,7 +13,7 @@
 <div class="toast-host">
   {#each $toasts as toast (toast.id)}
     {@const Icon = ICONS[toast.type] ?? Info}
-    <div class="toast {toast.type}" transition:fly={{ y: 20, duration: 320, easing: backOut }} role="status">
+    <div class="toast {toast.type}" transition:fly={{ y: 20, duration: 220, easing: cubicOut }} role="status">
       <span class="icon"><Icon size={17} strokeWidth={1.85} /></span>
       <span class="message">{toast.message}</span>
       <button onclick={() => dismissToast(toast.id)} aria-label="Chiudi notifica"><X size={14} strokeWidth={1.85} /></button>

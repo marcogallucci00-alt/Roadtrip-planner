@@ -28,8 +28,7 @@
     padding-bottom: var(--safe-bottom);
     display: flex;
     background: var(--color-bg-elevated);
-    border-top: 1px solid var(--color-border);
-    box-shadow: 0 -4px 20px rgba(31, 62, 114, 0.06);
+    border-top: 2px solid var(--color-border);
     z-index: 50;
   }
 
