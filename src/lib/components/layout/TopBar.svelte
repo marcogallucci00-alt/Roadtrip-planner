@@ -107,12 +107,12 @@
 
 <style>
   .topbar {
-    height: var(--topbar-h);
+    min-height: var(--topbar-h);
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 1rem;
+    padding: var(--safe-top) 1rem 0;
     border-bottom: 2px solid var(--color-border);
     background: var(--color-bg-elevated);
     position: relative;

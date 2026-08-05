@@ -100,6 +100,7 @@
   /* Layout */
   --bottom-nav-h: 62px;
   --topbar-h: 58px;
+  --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 

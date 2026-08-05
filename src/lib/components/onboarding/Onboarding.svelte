@@ -64,7 +64,7 @@
     align-items: center;
     justify-content: center;
     gap: 2rem;
-    padding: 3rem 1.5rem 2.5rem;
+    padding: calc(3rem + var(--safe-top)) 1.5rem calc(2.5rem + var(--safe-bottom));
   }
 
   @media (min-width: 860px) {
