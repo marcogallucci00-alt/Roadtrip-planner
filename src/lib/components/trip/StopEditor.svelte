@@ -7,7 +7,6 @@
   import { haversineKm } from '../../utils/geo.js';
   import { stopWeather } from '../../stores/weatherStore.js';
   import { weatherCodeMeta } from '../../services/weatherService.js';
-  import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Droplets from '@lucide/svelte/icons/droplets';
   import Wind from '@lucide/svelte/icons/wind';
   import Sun from '@lucide/svelte/icons/sun';
@@ -41,7 +40,6 @@
   let tollCost = $state(untrack(() => initial?.tollCost ?? 0));
   let avoidTolls = $state(untrack(() => initial?.avoidTolls ?? false));
   let locating = $state(false);
-  let showAdvanced = $state(untrack(() => (initial?.tollCost ?? 0) > 0 || !!initial?.avoidTolls));
 
   let pinStops = $derived(lat != null && lng != null ? [{ id: 'pin', lat, lng, day, category }] : []);
   let canSubmit = $derived(name.trim().length > 0 && lat != null && lng != null);
@@ -163,41 +161,34 @@
     </label>
   </div>
 
-  <button type="button" class="advanced-toggle" class:open={showAdvanced} onclick={() => (showAdvanced = !showAdvanced)}>
-    <ChevronDown size={15} strokeWidth={2} />
-    Percorso e pedaggi
-  </button>
-
-  {#if showAdvanced}
-    <div class="field">
-      <span class="label">Percorso per arrivare qui</span>
-      <div class="route-toggle">
-        <button type="button" class:active={!avoidTolls} onclick={() => setRouteType(false)}>Con pedaggio</button>
-        <button type="button" class:active={avoidTolls} onclick={() => setRouteType(true)}>Senza pedaggio</button>
-      </div>
-      <span class="field-hint">
-        {#if avoidTolls}
-          Tratta pensata per strade urbane/extraurbane, senza autostrada a pedaggio.
-        {:else}
-          Tratta con autostrada a pedaggio.
-        {/if}
-        Il tracciato mostrato in mappa resta lo stesso in entrambi i casi — il servizio di routing gratuito non
-        supporta il ricalcolo del percorso; questa scelta serve a calcolare correttamente i costi del tratto.
-      </span>
+  <div class="field">
+    <span class="label">Percorso per arrivare qui</span>
+    <div class="route-toggle">
+      <button type="button" class:active={!avoidTolls} onclick={() => setRouteType(false)}>Con pedaggio</button>
+      <button type="button" class:active={avoidTolls} onclick={() => setRouteType(true)}>Senza pedaggio</button>
     </div>
+    <span class="field-hint">
+      {#if avoidTolls}
+        Tratta pensata per strade urbane/extraurbane, senza autostrada a pedaggio.
+      {:else}
+        Tratta con autostrada a pedaggio.
+      {/if}
+      Il tracciato mostrato in mappa resta lo stesso in entrambi i casi — il servizio di routing gratuito non
+      supporta il ricalcolo del percorso; questa scelta serve a calcolare correttamente i costi del tratto.
+    </span>
+  </div>
 
-    {#if !avoidTolls}
-      <label class="field">
-        <span class="label">Pedaggio per la tratta fino a qui (€)</span>
-        <div class="toll-input-row">
-          <input type="number" bind:value={tollCost} min="0" step="0.5" placeholder="0" />
-          {#if tollEstimate != null}
-            <button type="button" class="estimate-btn" onclick={applyEstimate}>Usa stima ({formatCurrency(tollEstimate)})</button>
-          {/if}
-        </div>
-        <span class="field-hint">Facoltativo: costo autostradale pagato per arrivare a questa tappa, si somma al costo carburante nel riepilogo{tollEstimate != null ? ' — la stima è calcolata sulla distanza in linea d\'aria dalla tappa precedente' : ''}</span>
-      </label>
-    {/if}
+  {#if !avoidTolls}
+    <label class="field">
+      <span class="label">Pedaggio per la tratta fino a qui (€)</span>
+      <div class="toll-input-row">
+        <input type="number" bind:value={tollCost} min="0" step="0.01" placeholder="0" />
+        {#if tollEstimate != null}
+          <button type="button" class="estimate-btn" onclick={applyEstimate}>Usa stima ({formatCurrency(tollEstimate)})</button>
+        {/if}
+      </div>
+      <span class="field-hint">Facoltativo: costo autostradale pagato per arrivare a questa tappa, si somma al costo carburante nel riepilogo{tollEstimate != null ? ' — la stima è calcolata sulla distanza in linea d\'aria dalla tappa precedente' : ''}</span>
+    </label>
   {/if}
 
   <div class="field">
@@ -341,30 +332,6 @@
     font-size: 0.74rem;
     color: var(--color-text-faint);
     line-height: 1.4;
-  }
-
-  .advanced-toggle {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    align-self: flex-start;
-    background: none;
-    border: none;
-    padding: 0.2rem 0;
-    margin-top: -0.4rem;
-    color: var(--color-text-faint);
-    font-weight: 600;
-    font-size: 0.8rem;
-    cursor: pointer;
-  }
-  .advanced-toggle:hover {
-    color: var(--color-text-muted);
-  }
-  .advanced-toggle :global(svg) {
-    transition: transform var(--dur-fast) var(--ease-out);
-  }
-  .advanced-toggle.open :global(svg) {
-    transform: rotate(180deg);
   }
 
   .route-toggle {
