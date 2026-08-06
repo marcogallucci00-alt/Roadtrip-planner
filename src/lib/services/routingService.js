@@ -20,6 +20,11 @@ export function reverseGeocode(lat, lng, opts) {
   return nominatim.reverseGeocode(lat, lng, opts);
 }
 
+/** @returns {Promise<string | null>} */
+export function reverseGeocodePlace(lat, lng, opts) {
+  return nominatim.reverseGeocodePlace(lat, lng, opts);
+}
+
 /** @returns {Promise<{countryCode: string, countryName: string} | null>} */
 export function reverseGeocodeCountry(lat, lng, opts) {
   return nominatim.reverseGeocodeCountry(lat, lng, opts);

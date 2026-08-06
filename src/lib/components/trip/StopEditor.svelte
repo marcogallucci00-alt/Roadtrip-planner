@@ -2,14 +2,27 @@
   import { untrack } from 'svelte';
   import MapView from '../map/MapView.svelte';
   import AddressSearch from './AddressSearch.svelte';
-  import { CATEGORIES } from '../../utils/format.js';
+  import { CATEGORIES, formatCurrency } from '../../utils/format.js';
   import { reverseGeocode } from '../../services/routingService.js';
+  import { haversineKm } from '../../utils/geo.js';
+  import { stopWeather } from '../../stores/weatherStore.js';
+  import { weatherCodeMeta } from '../../services/weatherService.js';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import Droplets from '@lucide/svelte/icons/droplets';
+  import Wind from '@lucide/svelte/icons/wind';
+  import Sun from '@lucide/svelte/icons/sun';
+
+  // Rough indicative average for Italian toll motorways (class A car), used
+  // only to suggest a starting value — the real toll depends on the exact
+  // entry/exit and vehicle class, so it's always just a pre-fill, never
+  // computed or shown as an authoritative price.
+  const TOLL_RATE_PER_KM = 0.08;
 
   let {
     initial = null,
     dayCount = 1,
     defaultDay = 1,
+    previousStop = null,
     onSubmit = () => {},
     onDelete = null,
     onCancel = () => {},
@@ -32,6 +45,23 @@
 
   let pinStops = $derived(lat != null && lng != null ? [{ id: 'pin', lat, lng, day, category }] : []);
   let canSubmit = $derived(name.trim().length > 0 && lat != null && lng != null);
+
+  let tollEstimate = $derived(
+    !avoidTolls && previousStop && lat != null && lng != null
+      ? Math.round(haversineKm({ lat: previousStop.lat, lng: previousStop.lng }, { lat, lng }) * TOLL_RATE_PER_KM * 10) / 10
+      : null
+  );
+
+  function setRouteType(noToll) {
+    avoidTolls = noToll;
+    if (noToll) tollCost = 0;
+  }
+
+  function applyEstimate() {
+    if (tollEstimate != null) tollCost = tollEstimate;
+  }
+
+  let weather = $derived(initial?.id ? $stopWeather.get(initial.id) : null);
 
   function handleAddressSelect(result) {
     address = result.label;
@@ -89,6 +119,30 @@
     {/if}
   </div>
 
+  {#if weather?.status === 'done'}
+    {@const WeatherIcon = weatherCodeMeta(weather.code).icon}
+    <div class="weather-panel">
+      <div class="weather-main">
+        <WeatherIcon size={22} strokeWidth={1.75} />
+        <div class="weather-temps">
+          <span class="weather-now">{weather.tempMax}°<span class="weather-min">/{weather.tempMin}°</span></span>
+          <span class="weather-label">{weatherCodeMeta(weather.code).label}</span>
+        </div>
+      </div>
+      <div class="weather-stats">
+        {#if weather.feelsMax != null}
+          <span class="weather-stat"><Sun size={12} strokeWidth={1.85} /> Percepita {weather.feelsMax}°</span>
+        {/if}
+        {#if weather.rainChance != null}
+          <span class="weather-stat"><Droplets size={12} strokeWidth={1.85} /> Pioggia {weather.rainChance}%</span>
+        {/if}
+        {#if weather.windMax != null}
+          <span class="weather-stat"><Wind size={12} strokeWidth={1.85} /> Vento {weather.windMax} km/h</span>
+        {/if}
+      </div>
+    </div>
+  {/if}
+
   <label class="field">
     <span class="label">Nome tappa</span>
     <input type="text" bind:value={name} placeholder="Es. Duomo di Milano" maxlength="80" required />
@@ -111,26 +165,39 @@
 
   <button type="button" class="advanced-toggle" class:open={showAdvanced} onclick={() => (showAdvanced = !showAdvanced)}>
     <ChevronDown size={15} strokeWidth={2} />
-    Altre opzioni (pedaggi)
+    Percorso e pedaggi
   </button>
 
   {#if showAdvanced}
-    <label class="field">
-      <span class="label">Pedaggio per la tratta fino a qui (€)</span>
-      <input type="number" bind:value={tollCost} min="0" step="0.5" placeholder="0" />
-      <span class="field-hint">Facoltativo: costo autostradale pagato per arrivare a questa tappa, si somma al costo carburante nel riepilogo</span>
-    </label>
-
-    <label class="toll-toggle">
-      <input type="checkbox" bind:checked={avoidTolls} />
-      <span class="toll-text">
-        <span class="toll-title">Evita pedaggi per questa tratta</span>
-        <span class="toll-desc"
-          >Chiede al servizio di routing gratuito un percorso senza autostrade a pedaggio per arrivare qui. Non è
-          garantito: se non disponibile, viene mostrato comunque il percorso migliore.</span
-        >
+    <div class="field">
+      <span class="label">Percorso per arrivare qui</span>
+      <div class="route-toggle">
+        <button type="button" class:active={!avoidTolls} onclick={() => setRouteType(false)}>Con pedaggio</button>
+        <button type="button" class:active={avoidTolls} onclick={() => setRouteType(true)}>Senza pedaggio</button>
+      </div>
+      <span class="field-hint">
+        {#if avoidTolls}
+          Tratta pensata per strade urbane/extraurbane, senza autostrada a pedaggio.
+        {:else}
+          Tratta con autostrada a pedaggio.
+        {/if}
+        Il tracciato mostrato in mappa resta lo stesso in entrambi i casi — il servizio di routing gratuito non
+        supporta il ricalcolo del percorso; questa scelta serve a calcolare correttamente i costi del tratto.
       </span>
-    </label>
+    </div>
+
+    {#if !avoidTolls}
+      <label class="field">
+        <span class="label">Pedaggio per la tratta fino a qui (€)</span>
+        <div class="toll-input-row">
+          <input type="number" bind:value={tollCost} min="0" step="0.5" placeholder="0" />
+          {#if tollEstimate != null}
+            <button type="button" class="estimate-btn" onclick={applyEstimate}>Usa stima ({formatCurrency(tollEstimate)})</button>
+          {/if}
+        </div>
+        <span class="field-hint">Facoltativo: costo autostradale pagato per arrivare a questa tappa, si somma al costo carburante nel riepilogo{tollEstimate != null ? ' — la stima è calcolata sulla distanza in linea d\'aria dalla tappa precedente' : ''}</span>
+      </label>
+    {/if}
   {/if}
 
   <div class="field">
@@ -211,6 +278,57 @@
     border: 1px solid var(--color-border);
   }
 
+  .weather-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.7rem 0.8rem;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-sunken);
+  }
+
+  .weather-main {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--color-gold);
+  }
+
+  .weather-temps {
+    display: flex;
+    flex-direction: column;
+    color: var(--color-text);
+  }
+
+  .weather-now {
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .weather-min {
+    color: var(--color-text-faint);
+    font-weight: 500;
+  }
+
+  .weather-label {
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+  }
+
+  .weather-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 0.9rem;
+  }
+
+  .weather-stat {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.76rem;
+    color: var(--color-text-muted);
+  }
+
   .hint {
     font-size: 0.8rem;
     color: var(--color-text-faint);
@@ -249,41 +367,56 @@
     transform: rotate(180deg);
   }
 
-  .toll-toggle {
+  .route-toggle {
     display: flex;
-    align-items: flex-start;
-    gap: 0.65rem;
-    padding: 0.7rem 0.75rem;
-    border-radius: var(--radius-md);
-    background: var(--color-bg-sunken);
-    cursor: pointer;
+    gap: 0.4rem;
   }
 
-  .toll-toggle input {
-    width: 16px;
-    height: 16px;
-    margin-top: 0.15rem;
-    accent-color: var(--color-primary);
-    flex-shrink: 0;
-  }
-
-  .toll-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-  }
-
-  .toll-title {
-    font-size: 0.85rem;
+  .route-toggle button {
+    flex: 1;
+    padding: 0.55rem 0.6rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text-muted);
     font-weight: 600;
-    color: var(--color-text);
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all var(--dur-fast) var(--ease-out);
+  }
+  .route-toggle button.active {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
   }
 
-  .toll-desc {
+  .toll-input-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .toll-input-row input {
+    flex: 1;
+  }
+
+  .estimate-btn {
+    flex-shrink: 0;
+    padding: 0.55rem 0.7rem;
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--color-border-strong);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-weight: 600;
     font-size: 0.76rem;
-    font-weight: 500;
-    color: var(--color-text-faint);
-    line-height: 1.4;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all var(--dur-fast) var(--ease-out);
+  }
+  .estimate-btn:hover {
+    border-color: var(--color-primary);
+    border-style: solid;
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
   }
 
   .row {

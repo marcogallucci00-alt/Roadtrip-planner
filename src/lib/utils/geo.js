@@ -26,3 +26,36 @@ export function legCacheKey(from, to, avoidTolls = false) {
   const suffix = avoidTolls ? '|no-toll' : '';
   return `${round(from.lat)},${round(from.lng)}|${round(to.lat)},${round(to.lng)}${suffix}`;
 }
+
+/**
+ * Point at a given fraction (0-1) of the total distance along a polyline,
+ * walking its segments cumulatively. Used to place a "take a break around
+ * here" marker partway through a long leg's real route geometry.
+ * @param {Array<[number, number]>} geometry [lat, lng] pairs
+ * @returns {{lat: number, lng: number} | null}
+ */
+export function pointAlongPath(geometry, fraction) {
+  if (!geometry || geometry.length < 2) return null;
+  const clamped = Math.min(1, Math.max(0, fraction));
+
+  const segments = [];
+  let total = 0;
+  for (let i = 0; i < geometry.length - 1; i++) {
+    const a = { lat: geometry[i][0], lng: geometry[i][1] };
+    const b = { lat: geometry[i + 1][0], lng: geometry[i + 1][1] };
+    const d = haversineKm(a, b);
+    segments.push({ a, b, d });
+    total += d;
+  }
+  if (total === 0) return segments[0].a;
+
+  let remaining = total * clamped;
+  for (const seg of segments) {
+    if (remaining <= seg.d) {
+      const t = seg.d === 0 ? 0 : remaining / seg.d;
+      return { lat: seg.a.lat + (seg.b.lat - seg.a.lat) * t, lng: seg.a.lng + (seg.b.lng - seg.a.lng) * t };
+    }
+    remaining -= seg.d;
+  }
+  return segments[segments.length - 1].b;
+}

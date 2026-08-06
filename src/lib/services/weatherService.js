@@ -51,9 +51,21 @@ export function weatherCodeMeta(code) {
   return WEATHER_CODE_MAP[code] ?? { label: 'N/D', icon: Cloud };
 }
 
+const DAILY_FIELDS = [
+  'weathercode',
+  'temperature_2m_max',
+  'temperature_2m_min',
+  'apparent_temperature_max',
+  'apparent_temperature_min',
+  'precipitation_probability_max',
+  'windspeed_10m_max',
+  'uv_index_max',
+].join(',');
+
 /**
  * Forecast for a single day at a single location.
- * @returns {Promise<{code:number, tempMax:number, tempMin:number} | null>}
+ * @returns {Promise<{code:number, tempMax:number, tempMin:number, feelsMax:number, feelsMin:number,
+ *   rainChance:number|null, windMax:number|null, uvMax:number|null} | null>}
  *   null means "no data" (out of the service's date range, or unreachable) —
  *   callers should just omit the weather chip in that case, not show an error.
  */
@@ -61,7 +73,7 @@ export async function getDailyWeather(lat, lng, dateStr, { signal } = {}) {
   const url = new URL(BASE_URL);
   url.searchParams.set('latitude', lat);
   url.searchParams.set('longitude', lng);
-  url.searchParams.set('daily', 'weathercode,temperature_2m_max,temperature_2m_min');
+  url.searchParams.set('daily', DAILY_FIELDS);
   url.searchParams.set('timezone', 'auto');
   url.searchParams.set('start_date', dateStr);
   url.searchParams.set('end_date', dateStr);
@@ -76,10 +88,17 @@ export async function getDailyWeather(lat, lng, dateStr, { signal } = {}) {
     if (!response.ok) return null;
     const data = await response.json();
     if (data.error || !data.daily?.time?.length) return null;
+    const d = data.daily;
+    const at = (arr) => (Array.isArray(arr) && arr[0] != null ? Math.round(arr[0]) : null);
     return {
-      code: data.daily.weathercode[0],
-      tempMax: Math.round(data.daily.temperature_2m_max[0]),
-      tempMin: Math.round(data.daily.temperature_2m_min[0]),
+      code: d.weathercode[0],
+      tempMax: at(d.temperature_2m_max),
+      tempMin: at(d.temperature_2m_min),
+      feelsMax: at(d.apparent_temperature_max),
+      feelsMin: at(d.apparent_temperature_min),
+      rainChance: at(d.precipitation_probability_max),
+      windMax: at(d.windspeed_10m_max),
+      uvMax: at(d.uv_index_max),
     };
   } catch (err) {
     if (err?.name === 'AbortError' && signal?.aborted) throw err;

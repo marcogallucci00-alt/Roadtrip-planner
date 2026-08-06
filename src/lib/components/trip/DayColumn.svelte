@@ -12,6 +12,9 @@
   import Ticket from '@lucide/svelte/icons/ticket';
   import WandSparkles from '@lucide/svelte/icons/wand-sparkles';
   import { weatherCodeMeta } from '../../services/weatherService.js';
+  import { stopWeather } from '../../stores/weatherStore.js';
+  import { dayBreaks } from '../../stores/breakStore.js';
+  import Coffee from '@lucide/svelte/icons/coffee';
 
   let {
     day,
@@ -107,6 +110,7 @@
         <StopCard
           {stop}
           highlighted={stop.id === highlightedId}
+          weather={$stopWeather.get(stop.id)}
           onSelect={onSelectStop}
           onEdit={onEditStop}
           onDuplicate={onDuplicateStop}
@@ -120,6 +124,7 @@
           {@const tollCost = Number(destStop?.tollCost) || 0}
           {@const fuelCost = leg.cost?.total || 0}
           {@const legTotal = fuelCost + tollCost}
+          {@const breakInfo = $dayBreaks[day - 1]?.[i]}
           <div class="leg-connector">
             <span class="line" aria-hidden="true"></span>
             {#if leg.status === 'loading'}
@@ -134,8 +139,9 @@
                     · {formatCurrency(legTotal)}
                   {/if}
                   {#if leg.estimated}<span title="Stima in linea d'aria: servizio di routing non raggiungibile">≈</span>{/if}
+                  {#if breakInfo}<Coffee size={11} strokeWidth={1.85} class="break-hint" />{/if}
                 </span>
-                {#if leg.cost || vehicle || tollCost > 0}
+                {#if leg.cost || vehicle || tollCost > 0 || breakInfo}
                   <ChevronDown size={12} strokeWidth={2} class="chevron {expanded ? 'open' : ''}" />
                 {/if}
               </button>
@@ -166,6 +172,17 @@
                         <span class="detail-value">{formatCurrency(legTotal / vehicle.occupants)}</span>
                       </div>
                     {/if}
+                  {/if}
+                  {#if breakInfo}
+                    <div class="break-row">
+                      <Coffee size={13} strokeWidth={1.85} />
+                      <span>
+                        {breakInfo.breakCount > 1 ? `${breakInfo.breakCount} pause consigliate` : 'Pausa consigliata'} dopo ~2h di guida
+                        {#if breakInfo.status === 'done' && breakInfo.label}
+                          , verso {breakInfo.label}
+                        {/if}
+                      </span>
+                    </div>
                   {/if}
                 </div>
               {/if}
@@ -420,6 +437,26 @@
   }
   .detail-row.total .detail-value {
     color: var(--color-primary);
+  }
+
+  .leg-summary :global(.break-hint) {
+    color: var(--color-accent-2);
+    flex-shrink: 0;
+  }
+
+  .break-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding-top: 0.3rem;
+    margin-top: 0.1rem;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.74rem;
+    color: var(--color-text-muted);
+  }
+  .break-row :global(svg) {
+    color: var(--color-accent-2);
+    flex-shrink: 0;
   }
 
   .empty {

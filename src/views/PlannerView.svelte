@@ -15,12 +15,19 @@
   let activeDay = $state(1);
   let editorState = $state(/** @type {null | {mode:'new', day:number} | {mode:'edit', stop:object}} */ (null));
 
+  function findPreviousStop(day, beforeStopId = null) {
+    const dayStops = $stopsByDay[day - 1] ?? [];
+    if (beforeStopId == null) return dayStops[dayStops.length - 1] ?? null;
+    const idx = dayStops.findIndex((s) => s.id === beforeStopId);
+    return idx > 0 ? dayStops[idx - 1] : null;
+  }
+
   function openNew(day) {
-    editorState = { mode: 'new', day };
+    editorState = { mode: 'new', day, previousStop: findPreviousStop(day) };
   }
   function openEdit(id) {
     const stop = $stops.find((s) => s.id === id);
-    if (stop) editorState = { mode: 'edit', stop };
+    if (stop) editorState = { mode: 'edit', stop, previousStop: findPreviousStop(stop.day, stop.id) };
   }
   function closeEditor() {
     editorState = null;
@@ -116,6 +123,7 @@
         initial={editorState.mode === 'edit' ? editorState.stop : null}
         dayCount={$currentTrip.daysCount}
         defaultDay={editorState.mode === 'new' ? editorState.day : 1}
+        previousStop={editorState.previousStop}
         onSubmit={handleSubmit}
         onDelete={editorState.mode === 'edit' ? () => handleDelete(editorState.stop.id) : null}
         onCancel={closeEditor}

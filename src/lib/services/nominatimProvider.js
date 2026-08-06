@@ -79,6 +79,22 @@ export async function reverseGeocode(lat, lng, { signal } = {}) {
   }
 }
 
+/** Short place name (town/village level, not a full street address) for a point. @returns {Promise<string | null>} */
+export async function reverseGeocodePlace(lat, lng, { signal } = {}) {
+  try {
+    // zoom=10 biases Nominatim toward resolving a town/city rather than an
+    // exact address — right for "the break stop is roughly around here".
+    const result = await request('/reverse', { lat, lon: lng, format: 'jsonv2', addressdetails: '1', zoom: '10' }, signal);
+    const addr = result?.address;
+    if (!addr) return null;
+    return addr.city || addr.town || addr.village || addr.hamlet || addr.suburb || addr.county || result.display_name?.split(',')[0] || null;
+  } catch (err) {
+    if (err?.name === 'AbortError') throw err;
+    if (err instanceof RoutingError) return null;
+    throw err;
+  }
+}
+
 /** @returns {Promise<{countryCode: string, countryName: string} | null>} */
 export async function reverseGeocodeCountry(lat, lng, { signal } = {}) {
   try {

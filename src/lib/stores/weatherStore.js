@@ -12,23 +12,23 @@ function jobKey(lat, lng, date) {
   return `${lat.toFixed(3)},${lng.toFixed(3)}|${date}`;
 }
 
-/** First stop of each day is used as "where you'll be" for that day's forecast. */
-function buildJobs(daysGroups, trip) {
+/** One job per stop (each day's forecast is its first stop's job, kept for the day header). */
+function buildStopJobs(daysGroups, trip) {
   if (!trip?.startDate) return [];
   const jobs = [];
   daysGroups.forEach((dayStops, dayIndex) => {
-    const firstStop = dayStops[0];
-    if (!firstStop) return;
     const date = formatDayDate(trip.startDate, dayIndex + 1);
     if (!date) return;
-    jobs.push({ dayIndex, key: jobKey(firstStop.lat, firstStop.lng, date), lat: firstStop.lat, lng: firstStop.lng, date });
+    dayStops.forEach((stop) => {
+      jobs.push({ stopId: stop.id, dayIndex, key: jobKey(stop.lat, stop.lng, date), lat: stop.lat, lng: stop.lng, date });
+    });
   });
   return jobs;
 }
 
 async function recompute(daysGroups, trip) {
   const myToken = ++token;
-  const jobs = buildJobs(daysGroups, trip);
+  const jobs = buildStopJobs(daysGroups, trip);
 
   weatherResults.update((map) => {
     const next = new Map(map);
@@ -66,9 +66,21 @@ function trigger() {
 stopsByDay.subscribe(trigger);
 currentTrip.subscribe(trigger);
 
-/** Per-day forecast, aligned with stopsByDay (null when there's no date/stop to forecast for). */
+/** Per-day forecast (first stop of the day), aligned with stopsByDay — null when there's no date/stop. */
 export const dayWeather = derived([stopsByDay, currentTrip, weatherResults], ([$days, $trip, $results]) => {
-  const jobs = buildJobs($days, $trip);
-  const byDayIndex = new Map(jobs.map((j) => [j.dayIndex, $results.get(j.key) ?? { status: 'loading' }]));
-  return $days.map((_, idx) => byDayIndex.get(idx) ?? null);
+  const jobs = buildStopJobs($days, $trip);
+  const firstJobByDay = new Map();
+  for (const j of jobs) if (!firstJobByDay.has(j.dayIndex)) firstJobByDay.set(j.dayIndex, j);
+  return $days.map((_, idx) => {
+    const job = firstJobByDay.get(idx);
+    return job ? ($results.get(job.key) ?? { status: 'loading' }) : null;
+  });
+});
+
+/** Per-stop forecast: Map<stopId, weatherResult>, for every saved stop (not just the day's first). */
+export const stopWeather = derived([stopsByDay, currentTrip, weatherResults], ([$days, $trip, $results]) => {
+  const jobs = buildStopJobs($days, $trip);
+  const map = new Map();
+  for (const j of jobs) map.set(j.stopId, $results.get(j.key) ?? { status: 'loading' });
+  return map;
 });

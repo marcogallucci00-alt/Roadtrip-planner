@@ -1,5 +1,6 @@
 <script>
   import { categoryMeta } from '../../utils/format.js';
+  import { weatherCodeMeta } from '../../services/weatherService.js';
   import GripVertical from '@lucide/svelte/icons/grip-vertical';
   import MoreVertical from '@lucide/svelte/icons/more-vertical';
   import Pencil from '@lucide/svelte/icons/pencil';
@@ -10,11 +11,20 @@
   let {
     stop,
     highlighted = false,
+    weather = null,
     onSelect = () => {},
     onEdit = () => {},
     onDuplicate = () => {},
     onDelete = () => {},
   } = $props();
+
+  let weatherTitle = $derived.by(() => {
+    if (weather?.status !== 'done') return '';
+    const parts = [weatherCodeMeta(weather.code).label];
+    if (weather.feelsMax != null) parts.push(`percepita ${weather.feelsMax}°`);
+    if (weather.rainChance != null) parts.push(`pioggia ${weather.rainChance}%`);
+    return parts.join(' · ');
+  });
 
   let meta = $derived(categoryMeta(stop.category));
   let CategoryIcon = $derived(meta.icon);
@@ -127,6 +137,13 @@
     <div class="body">
       <div class="top-row">
         <span class="name">{stop.name}</span>
+        {#if weather?.status === 'done'}
+          {@const WeatherIcon = weatherCodeMeta(weather.code).icon}
+          <span class="weather-chip" title={weatherTitle}>
+            <WeatherIcon size={12} strokeWidth={1.85} />
+            {weather.tempMax}°
+          </span>
+        {/if}
         {#if stop.time}<span class="time">{stop.time}</span>{/if}
       </div>
       {#if stop.address}<p class="address">{stop.address}</p>{/if}
@@ -294,6 +311,16 @@
     color: var(--color-primary);
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
+  }
+
+  .weather-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    flex-shrink: 0;
   }
 
   .address,

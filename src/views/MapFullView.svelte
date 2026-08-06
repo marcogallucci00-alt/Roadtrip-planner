@@ -1,6 +1,7 @@
 <script>
-  import { currentTrip, stops as allStops, addStop, updateStop, deleteStop, duplicateStop } from '../lib/stores/tripStore.js';
+  import { currentTrip, stops as allStops, stopsByDay, addStop, updateStop, deleteStop, duplicateStop } from '../lib/stores/tripStore.js';
   import { dayLegs } from '../lib/stores/routeStore.js';
+  import { stopWeather } from '../lib/stores/weatherStore.js';
   import { highlightedStopId, pushToast } from '../lib/stores/uiStore.js';
   import MapView from '../lib/components/map/MapView.svelte';
   import Modal from '../lib/components/ui/Modal.svelte';
@@ -55,6 +56,13 @@
 
   let editorDefaultDay = $derived(dayFilter === 'all' ? 1 : dayFilter);
 
+  function findPreviousStop(day, beforeStopId = null) {
+    const dayStops = $stopsByDay[day - 1] ?? [];
+    if (beforeStopId == null) return dayStops[dayStops.length - 1] ?? null;
+    const idx = dayStops.findIndex((s) => s.id === beforeStopId);
+    return idx > 0 ? dayStops[idx - 1] : null;
+  }
+
   async function handleDuplicate(id) {
     await duplicateStop(id);
     pushToast('Tappa duplicata');
@@ -104,6 +112,7 @@
             <StopCard
               {stop}
               highlighted={stop.id === $highlightedStopId}
+              weather={$stopWeather.get(stop.id)}
               onSelect={selectStop}
               onEdit={(id) => (editStopId = id)}
               onDuplicate={handleDuplicate}
@@ -141,6 +150,7 @@
         initial={{ lat: pendingCoords.lat, lng: pendingCoords.lng }}
         dayCount={$currentTrip.daysCount}
         defaultDay={editorDefaultDay}
+        previousStop={findPreviousStop(editorDefaultDay)}
         onSubmit={handleAddSubmit}
         onCancel={closeStopModal}
       />
@@ -154,6 +164,7 @@
         <StopEditor
           initial={stop}
           dayCount={$currentTrip.daysCount}
+          previousStop={findPreviousStop(stop.day, stop.id)}
           onSubmit={async (data) => {
             await updateStop(editStopId, data);
             pushToast('Tappa aggiornata', { type: 'success' });
