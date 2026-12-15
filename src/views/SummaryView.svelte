@@ -7,6 +7,7 @@
   import { weatherCodeMeta } from '../lib/services/weatherService.js';
   import { pushToast } from '../lib/stores/uiStore.js';
   import MapView from '../lib/components/map/MapView.svelte';
+  import CountUp from '../lib/components/ui/CountUp.svelte';
   import { buildDayRoutes } from '../lib/utils/mapRoutes.js';
   import {
     formatKm,
@@ -87,24 +88,24 @@
       <section class="kpis" aria-label="Totali">
         <div class="kpi">
           <span class="label">Distanza</span>
-          <span class="value">{formatKm($tripTotals.distanceKm)}</span>
+          <span class="value">{#if loadingLegs && $tripTotals.distanceKm === 0}<span class="skeleton sk-num">000 km</span>{:else}<CountUp value={$tripTotals.distanceKm} format={formatKm} />{/if}</span>
         </div>
         <div class="kpi">
           <span class="label">Tempo di guida</span>
-          <span class="value">{formatDuration($tripTotals.durationMin)}</span>
+          <span class="value">{#if loadingLegs && $tripTotals.durationMin === 0}<span class="skeleton sk-num">0 h 00 min</span>{:else}<CountUp value={$tripTotals.durationMin} format={formatDuration} />{/if}</span>
         </div>
         <div class="kpi">
           <span class="label">Carburante</span>
-          <span class="value">{formatCurrency($tripTotals.fuelCost)}</span>
+          <span class="value">{#if loadingLegs && $tripTotals.fuelCost === 0}<span class="skeleton sk-num">00,00 €</span>{:else}<CountUp value={$tripTotals.fuelCost} format={formatCurrency} />{/if}</span>
         </div>
         <div class="kpi">
           <span class="label">Pedaggi</span>
-          <span class="value">{formatCurrency($tripTotals.tollCost)}</span>
+          <span class="value"><CountUp value={$tripTotals.tollCost} format={formatCurrency} /></span>
           {#if $tripTotals.tollKm > 0}<span class="sub">{formatKm($tripTotals.tollKm)} a pedaggio{$tripTotals.tollCost === 0 ? ' · importi da inserire' : ''}</span>{/if}
         </div>
         <div class="kpi total">
           <span class="label">Costo totale</span>
-          <span class="value">{formatCurrency($tripTotals.cost)}</span>
+          <span class="value">{#if loadingLegs && $tripTotals.cost === 0}<span class="skeleton sk-num">00,00 €</span>{:else}<CountUp value={$tripTotals.cost} format={formatCurrency} />{/if}</span>
           {#if perPerson != null}<span class="sub">{formatCurrency(perPerson)} a persona</span>{/if}
         </div>
       </section>
@@ -205,7 +206,7 @@
   .wrap {
     max-width: 980px;
     margin: 0 auto;
-    padding: 1.5rem 1rem 3rem;
+    padding: 1.5rem 1rem calc(3rem + var(--nav-clear));
     display: flex;
     flex-direction: column;
     gap: 1.6rem;
@@ -306,6 +307,12 @@
     font-weight: 700;
     letter-spacing: -0.035em;
     line-height: 1.1;
+  }
+  .sk-num {
+    border-radius: 6px;
+  }
+  .kpi.total .skeleton {
+    background-color: rgba(255, 255, 255, 0.12);
   }
   .kpi .sub {
     font-size: 0.74rem;

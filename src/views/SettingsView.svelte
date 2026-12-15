@@ -143,7 +143,7 @@
 <style>
   .settings {
     height: 100%;
-    padding: 1.5rem 1rem 2rem;
+    padding: 1.5rem 1rem calc(2rem + var(--nav-clear));
     max-width: 760px;
     margin: 0 auto;
     display: flex;

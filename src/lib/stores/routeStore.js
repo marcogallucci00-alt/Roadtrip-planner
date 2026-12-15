@@ -155,3 +155,10 @@ export const tripTotals = derived(dayTotals, ($dayTotals) =>
     { distanceKm: 0, durationMin: 0, fuelCost: 0, tollCost: 0, tollKm: 0, cost: 0, pending: false, hasEstimate: false }
   )
 );
+
+/** How many planned legs (incl. transfers) are still being computed, for loading indicators. */
+export const routeProgress = derived([dayLegs, dayTransfers], ([$dayLegs, $transfers]) => {
+  const all = [...$dayLegs.flat(), ...$transfers.filter(Boolean)];
+  const loading = all.filter((l) => l.status === 'loading').length;
+  return { total: all.length, loading, done: all.length - loading };
+});

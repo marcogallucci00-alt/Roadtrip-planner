@@ -110,7 +110,9 @@
   {#if totals && (items.length > 1 || transfer)}
     <div class="totals">
       {#if totals.pending && totals.distanceKm === 0}
-        <span class="pending">calcolo in corso…</span>
+        <span class="skeleton sk-chip">000 km</span>
+        <span class="skeleton sk-chip">0 h 00 min</span>
+        <span class="skeleton sk-chip">00,00 €</span>
       {:else}
         <span class="stat"><b>{formatKm(totals.distanceKm)}</b></span>
         <span class="stat"><b>{formatDuration(totals.durationMin)}</b></span>
@@ -130,7 +132,7 @@
     <div class="transfer">
       <Moon size={12} strokeWidth={1.85} />
       {#if transfer.status === 'loading'}
-        <span>Trasferimento dalla tappa del giorno precedente… calcolo</span>
+        <span class="skeleton sk-line">Trasferimento dal giorno precedente: calcolo in corso</span>
       {:else if transfer.status === 'error'}
         <span class="warn">Trasferimento dal giorno precedente: percorso non disponibile</span>
       {:else}
@@ -169,7 +171,7 @@
           <div class="leg-connector">
             <span class="line" aria-hidden="true"></span>
             {#if leg.status === 'loading'}
-              <span class="leg-text muted">calcolo tratta…</span>
+              <span class="skeleton sk-line" aria-label="Calcolo della tratta in corso">00 km · 0 h 00 min</span>
             {:else if leg.status === 'error'}
               <span class="leg-text warn"><TriangleAlert size={11} strokeWidth={1.85} /> percorso non disponibile</span>
             {:else}
@@ -377,10 +379,14 @@
     border-color: transparent;
     font-weight: 600;
   }
-  .pending {
-    font-style: italic;
+  .sk-chip {
+    padding: 0.18rem 0.55rem;
+    border-radius: var(--radius-full);
     font-size: 0.74rem;
-    color: var(--color-text-faint);
+  }
+  .sk-line {
+    font-size: 0.72rem;
+    border-radius: 6px;
   }
   .pending-dot {
     width: 6px;

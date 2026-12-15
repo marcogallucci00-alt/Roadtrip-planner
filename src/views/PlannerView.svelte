@@ -192,7 +192,7 @@
   .panel-scroll {
     flex: 1;
     min-height: 0;
-    padding: 0.75rem 0.9rem 1.5rem;
+    padding: 0.75rem 0.9rem calc(1.5rem + var(--nav-clear));
   }
 
   .days {
@@ -222,6 +222,9 @@
       display: block;
       flex: 1;
       min-width: 0;
+    }
+    .map-pane :global(.leaflet-bottom) {
+      bottom: var(--nav-clear);
     }
   }
   @media (min-width: 1100px) {

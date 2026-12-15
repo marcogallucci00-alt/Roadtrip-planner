@@ -31,8 +31,10 @@
     const name = dark ? 'World_Dark_Gray' : 'World_Light_Gray';
     // Esri has no imagery past z16: Leaflet stretches the z16 tiles beyond that.
     const opts = { maxZoom: 19, maxNativeZoom: 16, attribution: TILE_ATTRIBUTION };
+    const base = L.tileLayer(`${ESRI}/${name}_Base/MapServer/tile/{z}/{y}/{x}`, opts);
+    base.once('load', () => (tilesReady = true));
     return L.layerGroup([
-      L.tileLayer(`${ESRI}/${name}_Base/MapServer/tile/{z}/{y}/{x}`, opts),
+      base,
       L.tileLayer(`${ESRI}/${name}_Reference/MapServer/tile/{z}/{y}/{x}`, { ...opts, attribution: '', pane: 'labels' }),
     ]);
   }
@@ -45,6 +47,7 @@
   const markerRefs = new Map();
   let lastHighlighted = null;
   let hasFitOnce = false;
+  let tilesReady = $state(false);
   let userMoved = false;
   let lastFitList = null;
 
@@ -204,6 +207,7 @@
 
 <div class="map-wrap">
   <div class="map" bind:this={mapEl}></div>
+  <div class="map-skeleton" class:gone={tilesReady} aria-hidden="true"></div>
   {#if addMode}
     <div class="add-hint"><MapPin size={13} strokeWidth={1.85} /> Tocca la mappa per aggiungere una tappa</div>
   {:else if emptyHint && stops.length === 0}
@@ -227,6 +231,24 @@
   .map {
     width: 100%;
     height: 100%;
+  }
+
+  /* Shimmering placeholder (with a faint grid, like unloaded tiles) until the first tiles arrive. */
+  .map-skeleton {
+    position: absolute;
+    inset: 0;
+    z-index: 350;
+    pointer-events: none;
+    background:
+      linear-gradient(100deg, transparent 25%, color-mix(in srgb, var(--color-bg-elevated) 60%, transparent) 50%, transparent 75%) 0 0 / 250% 100%,
+      linear-gradient(var(--color-border) 1px, transparent 1px) 0 0 / 64px 64px,
+      linear-gradient(90deg, var(--color-border) 1px, transparent 1px) 0 0 / 64px 64px,
+      var(--color-bg-sunken);
+    animation: skeleton-sweep 1.6s ease-in-out infinite;
+    transition: opacity 500ms ease;
+  }
+  .map-skeleton.gone {
+    opacity: 0;
   }
 
   .map :global(.add-mode) {

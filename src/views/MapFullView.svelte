@@ -273,7 +273,7 @@
       gap: 0.6rem;
       width: 260px;
       flex-shrink: 0;
-      padding: 0.9rem;
+      padding: 0.9rem 0.9rem calc(0.9rem + var(--nav-clear));
       border-right: 1px solid var(--color-border);
     }
   }
@@ -288,11 +288,15 @@
     flex: 1;
     min-height: 260px;
   }
+  /* Zoom buttons and attribution must not hide behind the floating glass bar. */
+  .map-pane :global(.leaflet-bottom) {
+    bottom: var(--nav-clear);
+  }
 
   .fab {
     position: absolute;
     left: 16px;
-    bottom: 16px;
+    bottom: calc(16px + var(--nav-clear));
     z-index: 450;
     display: flex;
     align-items: center;

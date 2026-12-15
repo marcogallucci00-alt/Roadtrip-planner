@@ -2,7 +2,8 @@
   import { currentTrip, trips, selectTrip, deleteTrip, duplicateTrip } from '../../stores/tripStore.js';
   import { pushToast } from '../../stores/uiStore.js';
   import { formatDate } from '../../utils/format.js';
-  import { tripTotals } from '../../stores/routeStore.js';
+  import { tripTotals, routeProgress } from '../../stores/routeStore.js';
+  import CountUp from '../ui/CountUp.svelte';
   import { stops as allStops } from '../../stores/tripStore.js';
   import { formatKm, formatDuration, formatCurrency } from '../../utils/format.js';
   import { activeView } from '../../stores/uiStore.js';
@@ -98,11 +99,15 @@
 
   {#if $currentTrip && $allStops.length > 0}
     <dl class="kpis" aria-label="Totali del viaggio">
-      <div class="kpi"><dt>Distanza</dt><dd>{formatKm($tripTotals.distanceKm)}</dd></div>
-      <div class="kpi"><dt>Guida</dt><dd>{formatDuration($tripTotals.durationMin)}</dd></div>
-      <div class="kpi"><dt>Costo</dt><dd class="accent">{formatCurrency($tripTotals.cost)}</dd></div>
+      <div class="kpi"><dt>Distanza</dt><dd><CountUp value={$tripTotals.distanceKm} format={formatKm} /></dd></div>
+      <div class="kpi"><dt>Guida</dt><dd><CountUp value={$tripTotals.durationMin} format={formatDuration} /></dd></div>
+      <div class="kpi"><dt>Costo</dt><dd class="accent"><CountUp value={$tripTotals.cost} format={formatCurrency} /></dd></div>
     </dl>
   {/if}
+
+  <div class="progress" class:on={$routeProgress.loading > 0} aria-hidden="true">
+    <span style="transform: scaleX({$routeProgress.total ? $routeProgress.done / $routeProgress.total : 0})"></span>
+  </div>
 
   <button class="gear" class:active={$activeView === 'settings'} onclick={() => activeView.set('settings')} aria-label="Impostazioni">
     <Settings size={17} strokeWidth={1.85} />
@@ -225,6 +230,46 @@
   }
   .kpi dd.accent {
     color: var(--color-accent);
+  }
+
+  /* Route-calculation progress: a hairline along the bottom edge of the bar. */
+  .progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 300ms ease 250ms;
+    pointer-events: none;
+  }
+  .progress.on {
+    opacity: 1;
+    transition-delay: 0s;
+  }
+  .progress span {
+    display: block;
+    height: 100%;
+    transform-origin: left;
+    background: linear-gradient(90deg, var(--color-accent), var(--color-primary-light));
+    transition: transform 500ms var(--ease-out);
+    position: relative;
+  }
+  .progress.on span::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+    animation: scan 1.1s ease-in-out infinite;
+  }
+  @keyframes scan {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
   }
 
   .gear {

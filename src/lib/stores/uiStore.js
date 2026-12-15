@@ -48,8 +48,29 @@ export function completeOnboarding() {
   if (typeof localStorage !== 'undefined') localStorage.setItem(ONBOARDED_KEY, '1');
 }
 
-/** Active top-level view: 'planner' | 'map' | 'vehicle' | 'summary' */
+/** Active top-level view: 'planner' | 'map' | 'vehicle' | 'summary' | 'settings' */
 export const activeView = writable('planner');
+
+/** Left-to-right order of the main views (settings sits after them). */
+export const VIEW_ORDER = ['planner', 'map', 'vehicle', 'summary', 'settings'];
+
+/** +1 when the last navigation moved "forward" (page enters from the right), -1 backward. */
+export const navDirection = writable(1);
+
+/**
+ * Live progress of a page-swipe gesture, -1..1 (positive = dragging toward the
+ * next page). The bottom bar's glass lens follows it so the two stay in sync.
+ */
+export const swipeProgress = writable(0);
+
+let previousView = 'planner';
+activeView.subscribe((view) => {
+  // Runs synchronously on every set, i.e. before the DOM re-renders, so page
+  // transitions already know which way to slide.
+  const delta = VIEW_ORDER.indexOf(view) - VIEW_ORDER.indexOf(previousView);
+  if (delta !== 0) navDirection.set(Math.sign(delta));
+  previousView = view;
+});
 
 /** Day filter for the map/list: null = all days, otherwise a 1-based day number */
 export const dayFilter = writable(null);
