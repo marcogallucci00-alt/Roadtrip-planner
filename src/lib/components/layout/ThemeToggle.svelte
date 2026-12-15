@@ -4,13 +4,15 @@
   import Moon from '@lucide/svelte/icons/moon';
   import Monitor from '@lucide/svelte/icons/monitor';
 
+  let { variant = 'default' } = $props();
+
   const icons = { system: Monitor, light: Sun, dark: Moon };
   const labels = { system: 'Automatico', light: 'Chiaro', dark: 'Scuro' };
   let Icon = $derived(icons[$theme]);
 </script>
 
-<button class="theme-toggle" onclick={cycleTheme} title="Tema: {labels[$theme]} (clicca per cambiare)">
-  <Icon size={17} strokeWidth={1.85} />
+<button class="theme-toggle {variant}" onclick={cycleTheme} title="Tema: {labels[$theme]} (clicca per cambiare)">
+  <Icon size={16} strokeWidth={1.85} />
   <span class="visually-hidden">Tema: {labels[$theme]}</span>
 </button>
 
@@ -19,8 +21,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
     border-radius: var(--radius-sm);
     border: 1px solid var(--color-border);
     background: var(--color-bg-elevated);
@@ -31,11 +34,16 @@
       color var(--dur-fast) var(--ease-out);
   }
   .theme-toggle:hover {
-    background: var(--color-primary-soft);
-    color: var(--color-primary);
+    background: var(--color-bg-sunken);
+    color: var(--color-text);
   }
-  .theme-toggle:active {
-    transform: rotate(-20deg) scale(0.92);
-    transition: transform var(--dur-fast) var(--ease-bounce);
+  .theme-toggle.chrome {
+    border-color: transparent;
+    background: transparent;
+    color: var(--chrome-text-muted);
+  }
+  .theme-toggle.chrome:hover {
+    background: var(--chrome-bg-hover);
+    color: var(--chrome-text);
   }
 </style>

@@ -21,10 +21,24 @@ export function estimateDrivingMinutes(km) {
   return (km / AVG_SPEED_KMH) * 60;
 }
 
-export function legCacheKey(from, to, avoidTolls = false) {
+/**
+ * Cache key for a leg. Results differ per provider (only OpenRouteService can
+ * honour "no toll" and report toll km), so the provider is part of the key;
+ * the original OSRM keys are left unchanged so existing caches stay valid.
+ */
+export function legCacheKey(from, to, avoidTolls = false, provider = 'osrm') {
   const round = (n) => n.toFixed(5);
-  const suffix = avoidTolls ? '|no-toll' : '';
+  const suffix = (avoidTolls ? '|no-toll' : '') + (provider === 'osrm' ? '' : `|${provider}`);
   return `${round(from.lat)},${round(from.lng)}|${round(to.lat)},${round(to.lng)}${suffix}`;
+}
+
+/** Length in km of a [lat,lng] polyline. */
+export function pathLengthKm(geometry) {
+  let total = 0;
+  for (let i = 0; i < geometry.length - 1; i++) {
+    total += haversineKm({ lat: geometry[i][0], lng: geometry[i][1] }, { lat: geometry[i + 1][0], lng: geometry[i + 1][1] });
+  }
+  return total;
 }
 
 /**

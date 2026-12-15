@@ -1,6 +1,7 @@
 <script>
+  import { onMount } from 'svelte';
   import { currentTrip, stopsByDay, stops, addStop, updateStop, deleteStop, duplicateStop, applyDayOrder } from '../lib/stores/tripStore.js';
-  import { dayLegs, dayTotals } from '../lib/stores/routeStore.js';
+  import { dayLegs, dayTotals, dayTransfers } from '../lib/stores/routeStore.js';
   import { dayWeather } from '../lib/stores/weatherStore.js';
   import { activeVehicle } from '../lib/stores/vehicleStore.js';
   import { highlightedStopId, pushToast } from '../lib/stores/uiStore.js';
@@ -8,18 +9,45 @@
   import DayTabs from '../lib/components/trip/DayTabs.svelte';
   import MapView from '../lib/components/map/MapView.svelte';
   import Modal from '../lib/components/ui/Modal.svelte';
+  import EmptyState from '../lib/components/ui/EmptyState.svelte';
+  import Button from '../lib/components/ui/Button.svelte';
   import StopEditor from '../lib/components/trip/StopEditor.svelte';
-  import { dayColorHex } from '../lib/utils/format.js';
+  import { buildDayRoutes } from '../lib/utils/mapRoutes.js';
   import { optimizeStopOrder } from '../lib/utils/optimize.js';
+  import MapPinned from '@lucide/svelte/icons/map-pinned';
 
-  let activeDay = $state(1);
+  /** 'all' (desktop/tablet only) or a 1-based day number */
+  let activeDay = $state(/** @type {'all' | number} */ ('all'));
   let editorState = $state(/** @type {null | {mode:'new', day:number} | {mode:'edit', stop:object}} */ (null));
 
+  // Phones show one day at a time and have no map in this view (the Mappa
+  // tab covers it); from 640px up the itinerary and a live map sit side by side.
+  let compact = $state(false);
+  onMount(() => {
+    const mq = matchMedia('(max-width: 639px)');
+    compact = mq.matches;
+    const onChange = (e) => (compact = e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  });
+
+  let dayCount = $derived($currentTrip?.daysCount ?? 1);
+  let focusDay = $derived(activeDay === 'all' ? (compact ? 1 : 'all') : Math.min(activeDay, dayCount));
+  let visibleDays = $derived(focusDay === 'all' ? Array.from({ length: dayCount }, (_, i) => i + 1) : [focusDay]);
+
+  /** Where a stop in `day` starts from: the previous stop that day, or the last stop of the previous non-empty day. */
   function findPreviousStop(day, beforeStopId = null) {
     const dayStops = $stopsByDay[day - 1] ?? [];
-    if (beforeStopId == null) return dayStops[dayStops.length - 1] ?? null;
-    const idx = dayStops.findIndex((s) => s.id === beforeStopId);
-    return idx > 0 ? dayStops[idx - 1] : null;
+    if (beforeStopId == null && dayStops.length) return dayStops[dayStops.length - 1];
+    if (beforeStopId != null) {
+      const idx = dayStops.findIndex((s) => s.id === beforeStopId);
+      if (idx > 0) return dayStops[idx - 1];
+    }
+    for (let d = day - 2; d >= 0; d--) {
+      const prev = $stopsByDay[d] ?? [];
+      if (prev.length) return prev[prev.length - 1];
+    }
+    return null;
   }
 
   function openNew(day) {
@@ -66,49 +94,58 @@
     pushToast('Ordine delle tappe ottimizzato', { type: 'success' });
   }
 
-  let mapRoutes = $derived(
-    $dayLegs
-      .map((legs) => ({ points: legs.flatMap((l) => l.geometry ?? []) }))
-      .filter((r) => r.points.length > 1)
-      .map((r, idx) => ({ ...r, color: dayColorHex(idx + 1) }))
-  );
+  let mapStops = $derived(visibleDays.flatMap((d) => $stopsByDay[d - 1] ?? []));
+
+  let mapRoutes = $derived(buildDayRoutes(visibleDays, $dayLegs, $dayTransfers));
+
+  let tripIsEmpty = $derived($stops.length === 0);
 </script>
 
 {#if $currentTrip}
   <div class="planner">
-    <div class="mobile-tabs">
-      <DayTabs dayCount={$currentTrip.daysCount} {activeDay} onSelect={(d) => (activeDay = d)} />
-    </div>
+    <section class="panel" aria-label="Itinerario">
+      {#if dayCount > 1}
+        <div class="tabs-bar">
+          <DayTabs dayCount={dayCount} activeDay={focusDay} showAll={!compact} onSelect={(d) => (activeDay = d)} />
+        </div>
+      {/if}
 
-    <div class="board-wrap">
-      <div class="board">
-        {#each $stopsByDay as dayStops, idx (idx)}
-          {@const day = idx + 1}
-          <div class="col" class:mobile-hidden={day !== activeDay}>
-            <DayColumn
-              {day}
-              stops={dayStops}
-              legs={$dayLegs[idx] ?? []}
-              totals={$dayTotals[idx]}
-              weather={$dayWeather[idx]}
-              vehicle={$activeVehicle}
-              startDate={$currentTrip.startDate}
-              highlightedId={$highlightedStopId}
-              onSelectStop={selectStop}
-              onEditStop={openEdit}
-              onDuplicateStop={handleDuplicate}
-              onDeleteStop={handleDelete}
-              onReorder={applyDayOrder}
-              onAddStop={openNew}
-              onOptimize={handleOptimize}
-            />
+      <div class="panel-scroll scroll-y">
+        {#if tripIsEmpty}
+          <div class="hero">
+            <EmptyState icon={MapPinned} title="Il viaggio inizia da qui" description="Aggiungi la prima tappa cercando un indirizzo o toccando la mappa. Percorsi, tempi e costi si calcolano da soli.">
+              <Button onclick={() => openNew(focusDay === 'all' ? 1 : focusDay)}>Aggiungi la prima tappa</Button>
+            </EmptyState>
           </div>
-        {/each}
+        {:else}
+          <div class="days">
+            {#each visibleDays as day (day)}
+              <DayColumn
+                {day}
+                stops={$stopsByDay[day - 1] ?? []}
+                legs={$dayLegs[day - 1] ?? []}
+                transfer={$dayTransfers[day - 1]}
+                totals={$dayTotals[day - 1]}
+                weather={$dayWeather[day - 1]}
+                vehicle={$activeVehicle}
+                startDate={$currentTrip.startDate}
+                highlightedId={$highlightedStopId}
+                onSelectStop={selectStop}
+                onEditStop={openEdit}
+                onDuplicateStop={handleDuplicate}
+                onDeleteStop={handleDelete}
+                onReorder={applyDayOrder}
+                onAddStop={openNew}
+                onOptimize={handleOptimize}
+              />
+            {/each}
+          </div>
+        {/if}
       </div>
+    </section>
 
-      <div class="map-pane">
-        <MapView stops={$stops} routes={mapRoutes} highlightedId={$highlightedStopId} onSelectStop={selectStop} />
-      </div>
+    <div class="map-pane">
+      <MapView stops={mapStops} routes={mapRoutes} highlightedId={$highlightedStopId} onSelectStop={selectStop} emptyHint="Le tappe appariranno qui" />
     </div>
   </div>
 
@@ -136,90 +173,65 @@
   .planner {
     height: 100%;
     display: flex;
-    flex-direction: column;
   }
 
-  /* Phone: one day at a time, switched via the tab strip above the board.
-     Tablet and up (≥640px): all day columns show side by side in a
-     horizontally-scrolling board — there's enough width that flipping
-     through tabs one day at a time would waste the extra space. */
-
-  .mobile-tabs {
-    display: block;
-  }
-  @media (min-width: 640px) {
-    .mobile-tabs {
-      display: none;
-    }
-  }
-
-  .board-wrap {
+  .panel {
     flex: 1;
-    min-height: 0;
-    display: flex;
-    gap: 1rem;
-  }
-  @media (min-width: 640px) {
-    .board-wrap {
-      padding: 0.75rem;
-    }
-  }
-  @media (min-width: 900px) {
-    .board-wrap {
-      padding: 1rem;
-    }
-  }
-
-  .board {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    gap: 1rem;
-    overflow-x: auto;
-    padding: 0 0.9rem 0.75rem;
-  }
-  @media (min-width: 640px) {
-    .board {
-      padding: 0;
-    }
-  }
-  @media (min-width: 900px) {
-    .board {
-      flex: 1 1 56%;
-    }
-  }
-
-  .col {
-    flex: 0 0 100%;
     min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--color-bg);
   }
-  @media (max-width: 639px) {
-    .col {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
-    .col.mobile-hidden {
-      display: none;
-    }
+
+  .tabs-bar {
+    flex-shrink: 0;
+    background: var(--color-bg-elevated);
+    border-bottom: 1px solid var(--color-border);
   }
-  @media (min-width: 640px) {
-    .col {
-      flex: 0 0 300px;
-    }
+
+  .panel-scroll {
+    flex: 1;
+    min-height: 0;
+    padding: 0.75rem 0.9rem 1.5rem;
+  }
+
+  .days {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .hero {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .map-pane {
     display: none;
   }
-  @media (min-width: 900px) {
+
+  /* Itinerary + live map side by side from tablet up. */
+  @media (min-width: 640px) {
+    .panel {
+      flex: 0 0 360px;
+      border-right: 1px solid var(--color-border);
+    }
     .map-pane {
       display: block;
-      flex: 1 1 44%;
-      min-width: 320px;
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      border: 1px solid var(--color-border);
+      flex: 1;
+      min-width: 0;
+    }
+  }
+  @media (min-width: 1100px) {
+    .panel {
+      flex-basis: 440px;
+    }
+  }
+  @media (min-width: 1500px) {
+    .panel {
+      flex-basis: 480px;
     }
   }
 </style>

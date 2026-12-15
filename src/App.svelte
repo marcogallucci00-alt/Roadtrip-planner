@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { init as initTrips, isLoading, currentTrip, createTrip, updateTrip } from './lib/stores/tripStore.js';
   import { initVehicles } from './lib/stores/vehicleStore.js';
+  import { initSettings } from './lib/stores/settingsStore.js';
   import { hasOnboarded, activeView } from './lib/stores/uiStore.js';
 
   import Onboarding from './lib/components/onboarding/Onboarding.svelte';
@@ -19,11 +20,14 @@
   import MapFullView from './views/MapFullView.svelte';
   import VehicleView from './views/VehicleView.svelte';
   import SummaryView from './views/SummaryView.svelte';
+  import SettingsView from './views/SettingsView.svelte';
 
   let ready = $state(false);
   let tripModal = $state(/** @type {null | 'new' | 'edit'} */ (null));
 
   onMount(async () => {
+    // Settings first: the routing provider must be known before legs are requested.
+    await initSettings();
     await Promise.all([initTrips(), initVehicles()]);
     ready = true;
   });
@@ -33,6 +37,7 @@
     map: MapFullView,
     vehicle: VehicleView,
     summary: SummaryView,
+    settings: SettingsView,
   };
 
   async function handleNewTrip(data) {
@@ -55,7 +60,9 @@
       <div class="main">
         <TopBar onNewTrip={() => (tripModal = 'new')} onEditTrip={() => (tripModal = 'edit')} />
         <div class="view scroll-y">
-          {#if $currentTrip}
+          {#if $activeView === 'settings'}
+            <SettingsView />
+          {:else if $currentTrip}
             {@const View = views[$activeView]}
             <View />
           {:else}

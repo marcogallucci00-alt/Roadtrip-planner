@@ -52,18 +52,38 @@ export function dayColorVar(dayIndex) {
 // too because Leaflet's canvas/SVG renderers need a resolvable color, not a
 // var() reference.
 export const DAY_COLORS_HEX = [
-  '#201e1d',
-  '#ec3013',
-  '#5b5390',
-  '#a06a1f',
-  '#3c6e68',
-  '#a8395c',
-  '#3a6b47',
-  '#8a4a24',
+  '#1f2937',
+  '#e8391d',
+  '#3b5bdb',
+  '#0f8a7d',
+  '#c98a0a',
+  '#a63d8f',
+  '#4d8c2f',
+  '#7a5a3a',
 ];
 
-export function dayColorHex(dayIndex) {
-  return DAY_COLORS_HEX[(dayIndex - 1) % DAY_COLORS_HEX.length];
+// Dark-theme counterparts (same as the dark --day-N values in app.css).
+export const DAY_COLORS_HEX_DARK = [
+  '#e5e7eb',
+  '#ff6a4d',
+  '#7c93f5',
+  '#3cc4b3',
+  '#e8b13c',
+  '#d77dc4',
+  '#86c765',
+  '#c49a6c',
+];
+
+export function dayColorHex(dayIndex, dark = false) {
+  const palette = dark ? DAY_COLORS_HEX_DARK : DAY_COLORS_HEX;
+  return palette[(dayIndex - 1) % palette.length];
+}
+
+/** Swaps a light-theme day colour for its dark-theme counterpart (anything else passes through). */
+export function adaptDayColor(hex, dark) {
+  if (!dark) return hex;
+  const i = DAY_COLORS_HEX.indexOf(hex);
+  return i >= 0 ? DAY_COLORS_HEX_DARK[i] : hex;
 }
 
 export const CATEGORIES = [

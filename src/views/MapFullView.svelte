@@ -1,6 +1,7 @@
 <script>
   import { currentTrip, stops as allStops, stopsByDay, addStop, updateStop, deleteStop, duplicateStop } from '../lib/stores/tripStore.js';
-  import { dayLegs } from '../lib/stores/routeStore.js';
+  import { dayLegs, dayTransfers } from '../lib/stores/routeStore.js';
+  import { buildDayRoutes } from '../lib/utils/mapRoutes.js';
   import { stopWeather } from '../lib/stores/weatherStore.js';
   import { highlightedStopId, pushToast } from '../lib/stores/uiStore.js';
   import MapView from '../lib/components/map/MapView.svelte';
@@ -8,7 +9,7 @@
   import StopEditor from '../lib/components/trip/StopEditor.svelte';
   import StopCard from '../lib/components/trip/StopCard.svelte';
   import EmptyState from '../lib/components/ui/EmptyState.svelte';
-  import { CATEGORIES, dayColorHex, dayColorVar } from '../lib/utils/format.js';
+  import { CATEGORIES, dayColorVar } from '../lib/utils/format.js';
   import Globe from '@lucide/svelte/icons/globe';
   import Plus from '@lucide/svelte/icons/plus';
   import X from '@lucide/svelte/icons/x';
@@ -28,10 +29,11 @@
   let filteredStops = $derived($allStops.filter(matchesFilters));
 
   let mapRoutes = $derived(
-    $dayLegs
-      .map((legs, idx) => ({ day: idx + 1, points: legs.flatMap((l) => l.geometry ?? []) }))
-      .filter((r) => (dayFilter === 'all' || r.day === dayFilter) && r.points.length > 1)
-      .map((r) => ({ ...r, color: dayColorHex(r.day) }))
+    buildDayRoutes(
+      Array.from({ length: $currentTrip?.daysCount ?? 0 }, (_, i) => i + 1).filter((d) => dayFilter === 'all' || d === dayFilter),
+      $dayLegs,
+      $dayTransfers
+    )
   );
 
   function selectStop(id) {
@@ -58,9 +60,16 @@
 
   function findPreviousStop(day, beforeStopId = null) {
     const dayStops = $stopsByDay[day - 1] ?? [];
-    if (beforeStopId == null) return dayStops[dayStops.length - 1] ?? null;
-    const idx = dayStops.findIndex((s) => s.id === beforeStopId);
-    return idx > 0 ? dayStops[idx - 1] : null;
+    if (beforeStopId == null && dayStops.length) return dayStops[dayStops.length - 1];
+    if (beforeStopId != null) {
+      const idx = dayStops.findIndex((s) => s.id === beforeStopId);
+      if (idx > 0) return dayStops[idx - 1];
+    }
+    for (let d = day - 2; d >= 0; d--) {
+      const prev = $stopsByDay[d] ?? [];
+      if (prev.length) return prev[prev.length - 1];
+    }
+    return null;
   }
 
   async function handleDuplicate(id) {
@@ -219,9 +228,12 @@
     transition: all var(--dur-fast) var(--ease-out);
   }
   .chip.active {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-    background: var(--color-primary-soft);
+    border-color: var(--color-text);
+    color: var(--color-bg-elevated);
+    background: var(--color-text);
+  }
+  .chip.active .dot {
+    box-shadow: 0 0 0 2px var(--color-bg-elevated);
   }
   .chip .dot {
     width: 7px;
@@ -279,7 +291,7 @@
 
   .fab {
     position: absolute;
-    right: 16px;
+    left: 16px;
     bottom: 16px;
     z-index: 450;
     display: flex;
@@ -288,11 +300,11 @@
     padding: 0.65rem 1rem;
     border-radius: var(--radius-full);
     border: none;
-    background: var(--gradient-primary);
-    color: var(--color-on-primary);
-    font-weight: 600;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 700;
     font-size: 0.85rem;
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-lg);
     cursor: pointer;
     transition: all var(--dur-fast) var(--ease-out);
   }

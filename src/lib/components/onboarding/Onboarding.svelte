@@ -53,7 +53,7 @@
     inset: 0;
     z-index: 500;
     overflow-y: auto;
-    background: #201e1d;
+    background: var(--chrome-bg);
   }
 
   .stage {
@@ -111,7 +111,7 @@
     width: 34px;
     height: 34px;
     background: var(--color-accent);
-    color: #f3f2f2;
+    color: #f3f4f6;
   }
   .name {
     font-weight: 700;

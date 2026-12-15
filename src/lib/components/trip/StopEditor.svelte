@@ -3,8 +3,10 @@
   import MapView from '../map/MapView.svelte';
   import AddressSearch from './AddressSearch.svelte';
   import { CATEGORIES, formatCurrency } from '../../utils/format.js';
-  import { reverseGeocode } from '../../services/routingService.js';
+  import { reverseGeocode, routeLeg, routingProvider } from '../../services/routingService.js';
   import { haversineKm } from '../../utils/geo.js';
+  import { formatKm, formatDuration } from '../../utils/format.js';
+  import { activeView } from '../../stores/uiStore.js';
   import { stopWeather } from '../../stores/weatherStore.js';
   import { weatherCodeMeta } from '../../services/weatherService.js';
   import Droplets from '@lucide/svelte/icons/droplets';
@@ -14,7 +16,9 @@
   // Rough indicative average for Italian toll motorways (class A car), used
   // only to suggest a starting value — the real toll depends on the exact
   // entry/exit and vehicle class, so it's always just a pre-fill, never
-  // computed or shown as an authoritative price.
+  // computed or shown as an authoritative price. With OpenRouteService the
+  // rate is applied to the kilometres that are really tolled; without it, to
+  // the straight-line distance (a much cruder guess).
   const TOLL_RATE_PER_KM = 0.08;
 
   let {
@@ -44,11 +48,58 @@
   let pinStops = $derived(lat != null && lng != null ? [{ id: 'pin', lat, lng, day, category }] : []);
   let canSubmit = $derived(name.trim().length > 0 && lat != null && lng != null);
 
-  let tollEstimate = $derived(
-    !avoidTolls && previousStop && lat != null && lng != null
-      ? Math.round(haversineKm({ lat: previousStop.lat, lng: previousStop.lng }, { lat, lng }) * TOLL_RATE_PER_KM * 10) / 10
-      : null
+  // Real route from the previous stop to the pinned point (and, with ORS, the
+  // toll-free alternative), so the choice below is made on actual numbers.
+  let preview = $state(/** @type {{status:'idle'|'loading'|'done', normal?:object, noToll?:object|null}} */ ({ status: 'idle' }));
+
+  $effect(() => {
+    const prev = previousStop;
+    const toLat = lat;
+    const toLng = lng;
+    const withOrs = $routingProvider === 'ors';
+    if (!prev || toLat == null || toLng == null) {
+      preview = { status: 'idle' };
+      return;
+    }
+    let cancelled = false;
+    preview = { status: 'loading' };
+    const timer = setTimeout(async () => {
+      const from = { lat: prev.lat, lng: prev.lng };
+      const to = { lat: toLat, lng: toLng };
+      const [normal, noToll] = await Promise.all([
+        routeLeg(from, to, { avoidTolls: false }),
+        withOrs ? routeLeg(from, to, { avoidTolls: true }) : Promise.resolve(null),
+      ]);
+      if (!cancelled) preview = { status: 'done', normal, noToll };
+    }, 450);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  });
+
+  let normalLeg = $derived(preview.status === 'done' ? preview.normal : null);
+  let noTollLeg = $derived(preview.status === 'done' ? preview.noToll : null);
+  /** True only if the toll-free route really differs / avoids tolls. */
+  let noTollWorks = $derived(!!noTollLeg && noTollLeg.tollsExcluded);
+
+  let tollEstimate = $derived.by(() => {
+    if (avoidTolls || !previousStop || lat == null || lng == null) return null;
+    if (normalLeg?.tollKm != null) return Math.round(normalLeg.tollKm * TOLL_RATE_PER_KM * 10) / 10;
+    return Math.round(haversineKm({ lat: previousStop.lat, lng: previousStop.lng }, { lat, lng }) * TOLL_RATE_PER_KM * 10) / 10;
+  });
+  let tollEstimateBasis = $derived(
+    normalLeg?.tollKm != null
+      ? `${formatKm(normalLeg.tollKm)} a pedaggio sul percorso reale`
+      : "distanza in linea d'aria dalla tappa precedente"
   );
+
+  function delta(a, b) {
+    const km = a.distanceKm - b.distanceKm;
+    const min = a.durationMin - b.durationMin;
+    const sign = (n) => (n >= 0 ? '+' : '−');
+    return `${sign(km)}${formatKm(Math.abs(km))} · ${sign(min)}${formatDuration(Math.abs(min))}`;
+  }
 
   function setRouteType(noToll) {
     avoidTolls = noToll;
@@ -164,18 +215,32 @@
   <div class="field">
     <span class="label">Percorso per arrivare qui</span>
     <div class="route-toggle">
-      <button type="button" class:active={!avoidTolls} onclick={() => setRouteType(false)}>Con pedaggio</button>
-      <button type="button" class:active={avoidTolls} onclick={() => setRouteType(true)}>Senza pedaggio</button>
+      <button type="button" class:active={!avoidTolls} onclick={() => setRouteType(false)}>
+        <strong>Con pedaggio</strong>
+        <span class="opt-meta">
+          {#if preview.status === 'loading'}calcolo…{:else if normalLeg}{formatKm(normalLeg.distanceKm)} · {formatDuration(normalLeg.durationMin)}{:else}più veloce{/if}
+        </span>
+      </button>
+      <button type="button" class:active={avoidTolls} onclick={() => setRouteType(true)}>
+        <strong>Senza pedaggio</strong>
+        <span class="opt-meta">
+          {#if preview.status === 'loading'}calcolo…{:else if noTollLeg && noTollWorks}{formatKm(noTollLeg.distanceKm)} · {formatDuration(noTollLeg.durationMin)}{:else}strade ordinarie{/if}
+        </span>
+      </button>
     </div>
-    <span class="field-hint">
-      {#if avoidTolls}
-        Tratta pensata per strade urbane/extraurbane, senza autostrada a pedaggio.
-      {:else}
-        Tratta con autostrada a pedaggio.
-      {/if}
-      Il tracciato mostrato in mappa resta lo stesso in entrambi i casi — il servizio di routing gratuito non
-      supporta il ricalcolo del percorso; questa scelta serve a calcolare correttamente i costi del tratto.
-    </span>
+    {#if preview.status === 'done' && noTollLeg && noTollWorks && normalLeg}
+      <span class="field-hint ok">Senza pedaggio: {delta(noTollLeg, normalLeg)} rispetto al percorso con pedaggio. Il tracciato in mappa cambia di conseguenza.</span>
+    {:else if preview.status === 'done' && noTollLeg?.tollAvoidFailed}
+      <span class="field-hint warn">Non esiste un percorso alternativo senza pedaggio per questa tratta: verrà usato quello standard.</span>
+    {:else if $routingProvider !== 'ors'}
+      <span class="field-hint">
+        Con il servizio gratuito OSRM il tracciato non cambia: la scelta incide solo sui costi.
+        <button type="button" class="link" onclick={() => { onCancel(); activeView.set('settings'); }}>Attiva OpenRouteService</button>
+        per un percorso davvero senza pedaggio.
+      </span>
+    {:else if normalLeg?.fallbackFrom}
+      <span class="field-hint warn">OpenRouteService non risponde ({normalLeg.error?.message}): anteprima calcolata con il servizio di ripiego.</span>
+    {/if}
   </div>
 
   {#if !avoidTolls}
@@ -187,7 +252,7 @@
           <button type="button" class="estimate-btn" onclick={applyEstimate}>Usa stima ({formatCurrency(tollEstimate)})</button>
         {/if}
       </div>
-      <span class="field-hint">Facoltativo: costo autostradale pagato per arrivare a questa tappa, si somma al costo carburante nel riepilogo{tollEstimate != null ? ' — la stima è calcolata sulla distanza in linea d\'aria dalla tappa precedente' : ''}</span>
+      <span class="field-hint">Facoltativo: costo autostradale pagato per arrivare a questa tappa, si somma al costo carburante nel riepilogo{tollEstimate != null ? ` — stima su: ${tollEstimateBasis}` : ''}</span>
     </label>
   {/if}
 
@@ -341,20 +406,54 @@
 
   .route-toggle button {
     flex: 1;
-    padding: 0.55rem 0.6rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    padding: 0.6rem 0.75rem;
     border-radius: var(--radius-sm);
     border: 1.5px solid var(--color-border);
     background: var(--color-bg);
     color: var(--color-text-muted);
-    font-weight: 600;
     font-size: 0.82rem;
+    text-align: left;
     cursor: pointer;
     transition: all var(--dur-fast) var(--ease-out);
   }
+  .route-toggle button strong {
+    font-weight: 700;
+  }
+  .route-toggle button .opt-meta {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--color-text-faint);
+  }
   .route-toggle button.active {
-    border-color: var(--color-primary);
-    color: var(--color-primary);
-    background: var(--color-primary-soft);
+    border-color: var(--color-accent);
+    color: var(--color-text);
+    background: var(--color-accent-soft);
+  }
+  .route-toggle button.active .opt-meta {
+    color: var(--color-text-muted);
+  }
+  .field-hint.ok {
+    color: var(--color-success);
+    font-weight: 600;
+  }
+  .field-hint.warn {
+    color: var(--color-warning);
+    font-weight: 600;
+  }
+  .link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--color-accent);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   .toll-input-row {

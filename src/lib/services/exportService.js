@@ -27,6 +27,8 @@ export async function exportTripToFile(trip) {
       time: s.time,
       category: s.category,
       notes: s.notes,
+      tollCost: s.tollCost || 0,
+      avoidTolls: !!s.avoidTolls,
     })),
   };
 
@@ -73,6 +75,8 @@ export async function importTripFromFile(file) {
       time: stop.time,
       category: stop.category,
       notes: stop.notes,
+      tollCost: stop.tollCost,
+      avoidTolls: stop.avoidTolls,
     });
   }
 

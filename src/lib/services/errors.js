@@ -1,5 +1,5 @@
 export class RoutingError extends Error {
-  /** @param {string} message @param {'offline'|'rate_limited'|'not_found'|'network'|'unknown'} code */
+  /** @param {string} message @param {'offline'|'rate_limited'|'not_found'|'network'|'auth'|'unknown'} code */
   constructor(message, code = 'unknown') {
     super(message);
     this.name = 'RoutingError';

@@ -19,8 +19,8 @@ export default defineConfig({
         name: 'RoadTrip Planner',
         short_name: 'RoadTrip',
         description: 'Pianifica road trip: tappe, giorni, mappa e costi del tuo veicolo, tutto offline.',
-        theme_color: '#ec3013',
-        background_color: '#f3f2f2',
+        theme_color: '#e8391d',
+        background_color: '#f5f5f3',
         display: 'standalone',
         orientation: 'portrait-primary',
         start_url: BASE_PATH,
@@ -42,8 +42,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         runtimeCaching: [
           {
-            // CARTO basemap tiles: cache what's been seen so the map still shows visited areas offline.
-            urlPattern: /^https:\/\/[a-d]\.basemaps\.cartocdn\.com\/.*/i,
+            // Esri gray-canvas basemap tiles: cache what's been seen so the map still shows visited areas offline.
+            urlPattern: /^https:\/\/server\.arcgisonline\.com\/ArcGIS\/rest\/services\/Canvas\/.*/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'map-tiles',
@@ -61,6 +61,12 @@ export default defineConfig({
               cacheableResponse: { statuses: [0, 200] },
               networkTimeoutSeconds: 8,
             },
+          },
+          {
+            // OpenRouteService: its directions calls are POSTs, which are never
+            // cached here — legs are cached per provider in IndexedDB instead.
+            urlPattern: /^https:\/\/api\.heigit\.org\/.*/i,
+            handler: 'NetworkOnly',
           },
           {
             // OSRM route results: cache so previously computed legs still render offline.

@@ -53,8 +53,13 @@
 
 {#if $currentTrip}
   <div class="vehicle-view scroll-y">
+    <header class="page-head">
+      <span class="eyebrow">Costi di viaggio</span>
+      <h1>Veicolo</h1>
+    </header>
+
     <section class="summary-card">
-      <h2>Stima per questo viaggio</h2>
+      <span class="eyebrow light">Stima per questo viaggio</span>
       {#if $activeVehicle}
         <p class="using">
           Calcolata con <strong>{$activeVehicle.name}</strong> ({fuelTypeMeta($activeVehicle.fuelType).label})
@@ -143,95 +148,117 @@
 
 <style>
   .vehicle-view {
-    padding: 1rem;
-    max-width: 720px;
+    height: 100%;
+    padding: 1.5rem 1rem 3rem;
+    max-width: 760px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: 1.25rem;
   }
+  @media (min-width: 900px) {
+    .vehicle-view {
+      padding: 2.25rem 2rem 4rem;
+    }
+  }
 
-  h2 {
-    font-size: 0.95rem;
+  .eyebrow {
+    font-size: var(--text-eyebrow);
     font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+  .eyebrow.light {
+    color: rgba(255, 255, 255, 0.55);
+  }
+  h1 {
+    font-size: 1.9rem;
+    letter-spacing: -0.03em;
+    margin-top: 0.2rem;
+  }
+  h2 {
+    font-size: 1rem;
   }
 
   .summary-card {
     position: relative;
     overflow: hidden;
-    background: var(--color-accent);
-    padding: 1.25rem 1.3rem;
+    background: var(--chrome-bg);
+    border-radius: var(--radius-lg);
+    padding: 1.4rem 1.5rem;
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
-    color: var(--color-on-accent);
-    box-shadow: var(--shadow-sm);
-  }
-
-  .summary-card h2 {
-    color: var(--color-on-accent);
+    gap: 0.5rem;
+    color: #fff;
+    box-shadow: var(--shadow-md);
   }
 
   .using {
-    font-size: 0.8rem;
-    color: color-mix(in srgb, var(--color-on-accent) 75%, transparent);
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.65);
   }
   .using strong {
-    color: var(--color-on-accent);
+    color: #fff;
   }
 
   .stats {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.5rem;
-    margin-top: 0.2rem;
+    gap: 1.25rem 2.25rem;
+    margin-top: 0.6rem;
   }
 
   .stat {
     display: flex;
     flex-direction: column;
+    gap: 0.15rem;
   }
 
   .value {
-    font-size: 1.4rem;
+    font-size: 1.7rem;
     font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--color-on-accent);
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    color: #fff;
   }
   .value.total {
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    color: var(--color-primary-light);
   }
 
   .stat-label {
-    font-size: 0.73rem;
-    color: color-mix(in srgb, var(--color-on-accent) 65%, transparent);
+    font-size: 0.74rem;
+    color: rgba(255, 255, 255, 0.55);
     font-weight: 500;
   }
 
   .hint {
     font-size: 0.76rem;
-    color: color-mix(in srgb, var(--color-on-accent) 65%, transparent);
+    color: rgba(255, 255, 255, 0.55);
   }
 
   .list-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    margin-top: 0.5rem;
   }
 
   .add-btn {
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    background: var(--color-primary-soft);
-    color: var(--color-primary);
-    border: none;
-    padding: 0.45rem 0.8rem;
-    border-radius: var(--radius-md);
+    background: var(--color-bg-elevated);
+    color: var(--color-text);
+    border: 1px solid var(--color-border-strong);
+    padding: 0.5rem 0.85rem;
+    border-radius: var(--radius-sm);
     font-weight: 600;
     font-size: 0.8rem;
     cursor: pointer;
+  }
+  .add-btn:hover {
+    background: var(--color-bg-sunken);
   }
 
   .vehicle-list {
@@ -243,36 +270,34 @@
   .vehicle-card {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.85rem;
     background: var(--color-bg-elevated);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: 0.8rem 0.9rem;
+    border-radius: var(--radius-md);
+    padding: 0.9rem 1rem;
     flex-wrap: wrap;
+    box-shadow: var(--shadow-xs);
     transition:
       box-shadow var(--dur-base) var(--ease-out),
-      transform var(--dur-base) var(--ease-out),
       border-color var(--dur-base) var(--ease-out);
   }
   .vehicle-card:hover {
     box-shadow: var(--shadow-md);
-    transform: translateY(-1px);
   }
   .vehicle-card.active {
-    border-color: var(--color-primary);
-    box-shadow: var(--shadow-sm);
+    border-color: var(--color-text);
   }
 
   .icon {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--color-primary-soft);
-    border-radius: var(--radius-md);
-    color: var(--color-primary);
+    background: var(--color-bg-sunken);
+    border-radius: 12px;
+    color: var(--color-text);
   }
 
   .body {
@@ -287,25 +312,26 @@
   }
 
   .name {
-    font-weight: 600;
-    font-size: 0.9rem;
+    font-weight: 700;
+    font-size: 0.92rem;
+    letter-spacing: -0.01em;
   }
 
   .badge {
-    font-size: 0.66rem;
+    font-size: 0.64rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.02em;
-    color: var(--color-primary);
-    background: var(--color-primary-soft);
-    padding: 0.15rem 0.45rem;
+    letter-spacing: 0.06em;
+    color: var(--color-success);
+    background: var(--color-success-soft);
+    padding: 0.15rem 0.5rem;
     border-radius: var(--radius-full);
   }
 
   .specs {
-    font-size: 0.76rem;
-    color: var(--color-text-faint);
-    margin-top: 0.1rem;
+    font-size: 0.78rem;
+    color: var(--color-text-muted);
+    margin-top: 0.15rem;
   }
 
   .actions {
@@ -314,13 +340,13 @@
   }
 
   .small {
-    padding: 0.4rem 0.65rem;
+    padding: 0.45rem 0.75rem;
     border-radius: var(--radius-sm);
     border: none;
-    background: var(--gradient-primary);
-    color: var(--color-on-primary);
+    background: var(--color-text);
+    color: var(--color-bg-elevated);
     font-weight: 600;
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     cursor: pointer;
   }
   .small.ghost {

@@ -1,105 +1,114 @@
 /* ---------------------------------------------------------------------- */
-/* Design tokens                                                          */
+/* Design tokens — "Atelier": graphite ink, warm paper, one vermilion accent */
 /* ---------------------------------------------------------------------- */
 
 :root {
   color-scheme: light;
 
-  /* Brand: "Modernist" — one flat accent red, near-mono otherwise */
-  --color-primary: #ec3013;
-  --color-primary-hover: #dd2b0f;
-  --color-primary-light: #ff563c;
-  --color-primary-soft: #fff2ef;
-  --color-accent: #ec3013;
-  --color-accent-hover: #dd2b0f;
-  --color-accent-soft: #fff2ef;
-  --color-accent-2: #e15b47;
-  --color-gold: #e15b47;
+  /* Brand — a single vermilion accent, used sparingly (actions, active
+     state, key numbers); everything else is ink on paper */
+  --color-primary: #e8391d;
+  --color-primary-hover: #cf2f15;
+  --color-primary-light: #ff6a4d;
+  --color-primary-soft: #fdeeea;
+  --color-accent: #e8391d;
+  --color-accent-hover: #cf2f15;
+  --color-accent-soft: #fdeeea;
+  --color-accent-2: #c2410c;
+  --color-gold: #b7791f;
 
-  /* Accent ramp — one shared lightness scale */
-  --color-accent-100: #fff2ef;
-  --color-accent-200: #ffe0d9;
-  --color-accent-300: #ffc4b8;
-  --color-accent-400: #ff9783;
-  --color-accent-500: #ff563c;
-  --color-accent-600: #dd2b0f;
-  --color-accent-700: #ae1800;
-  --color-accent-800: #7c1405;
-  --color-accent-900: #4d170e;
+  --color-accent-100: #fdeeea;
+  --color-accent-200: #fbd9d1;
+  --color-accent-300: #f6b3a5;
+  --color-accent-400: #ef8470;
+  --color-accent-500: #e8391d;
+  --color-accent-600: #cf2f15;
+  --color-accent-700: #a82410;
+  --color-accent-800: #7a1a0c;
+  --color-accent-900: #4d1109;
 
-  /* Surfaces */
-  --color-bg: #f3f2f2;
-  --color-bg-elevated: #eae9e9;
-  --color-bg-sunken: #d7d3d3;
-  --color-border: color-mix(in srgb, #201e1d 40%, transparent);
-  --color-border-strong: color-mix(in srgb, #201e1d 65%, transparent);
+  /* Surfaces: canvas < surface < raised; sunken for wells/inputs-on-surface */
+  --color-bg: #f5f5f3;
+  --color-bg-elevated: #ffffff;
+  --color-bg-sunken: #ecece9;
+  --color-bg-subtle: #fafaf9;
+  --color-border: rgba(15, 17, 21, 0.1);
+  --color-border-strong: rgba(15, 17, 21, 0.2);
 
   /* Text */
-  --color-text: #201e1d;
-  --color-text-muted: color-mix(in srgb, #201e1d 70%, transparent);
-  --color-text-faint: color-mix(in srgb, #201e1d 55%, transparent);
-  --color-on-primary: #f3f2f2;
-  --color-on-accent: #f3f2f2;
+  --color-text: #0f1115;
+  --color-text-muted: rgba(15, 17, 21, 0.68);
+  --color-text-faint: rgba(15, 17, 21, 0.5);
+  --color-on-primary: #ffffff;
+  --color-on-accent: #ffffff;
 
-  /* Feedback — stays inside the single-accent system: danger is a darker
-     step of the same red ramp, success reads via ink rather than a green
-     that would break the near-mono palette */
-  --color-success: #201e1d;
-  --color-success-soft: #d7d3d3;
-  --color-danger: #ae1800;
-  --color-danger-soft: #ffe0d9;
-  --color-warning: #e15b47;
-  --color-warning-soft: #fff2ef;
+  /* Dark chrome (sidebar) — stays dark in both themes for contrast and weight */
+  --chrome-bg: #0f1115;
+  --chrome-bg-hover: rgba(255, 255, 255, 0.06);
+  --chrome-border: rgba(255, 255, 255, 0.09);
+  --chrome-text: rgba(255, 255, 255, 0.92);
+  --chrome-text-muted: rgba(255, 255, 255, 0.55);
 
-  /* Category colors — desaturated to sit inside the flat system */
-  --cat-night: #5b5390;
-  --cat-poi: #3c6e68;
-  --cat-food: #ec3013;
-  --cat-tech: #a06a1f;
+  /* Feedback */
+  --color-success: #15803d;
+  --color-success-soft: #e6f4ea;
+  --color-danger: #c42b12;
+  --color-danger-soft: #fdeeea;
+  --color-warning: #b45309;
+  --color-warning-soft: #fdf3e1;
 
-  /* Day palette (cycled by index) */
-  --day-1: #201e1d;
-  --day-2: #ec3013;
-  --day-3: #5b5390;
-  --day-4: #a06a1f;
-  --day-5: #3c6e68;
-  --day-6: #a8395c;
-  --day-7: #3a6b47;
-  --day-8: #8a4a24;
+  /* Categories */
+  --cat-night: #5b5bd6;
+  --cat-poi: #0f8a7d;
+  --cat-food: #e8391d;
+  --cat-tech: #b7791f;
 
-  /* Gradients — flattened to a solid fill: the system has no gradients */
+  /* Day palette (cycled by index) — distinct hues, matched chroma */
+  --day-1: #1f2937;
+  --day-2: #e8391d;
+  --day-3: #3b5bdb;
+  --day-4: #0f8a7d;
+  --day-5: #c98a0a;
+  --day-6: #a63d8f;
+  --day-7: #4d8c2f;
+  --day-8: #7a5a3a;
+
   --gradient-primary: var(--color-accent);
   --gradient-accent: var(--color-accent);
 
-  /* Elevation — ink-tinted, sharp, no colored glow */
-  --shadow-sm: 0 1px 2px color-mix(in srgb, #201e1d 14%, transparent);
-  --shadow-md: 0 3px 10px color-mix(in srgb, #201e1d 16%, transparent);
-  --shadow-lg: 0 12px 32px color-mix(in srgb, #201e1d 22%, transparent);
+  /* Elevation — soft, layered, ink-tinted */
+  --shadow-xs: 0 1px 0 rgba(15, 17, 21, 0.04);
+  --shadow-sm: 0 1px 2px rgba(15, 17, 21, 0.06), 0 1px 1px rgba(15, 17, 21, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 17, 21, 0.08), 0 1px 3px rgba(15, 17, 21, 0.06);
+  --shadow-lg: 0 18px 48px rgba(15, 17, 21, 0.18), 0 4px 12px rgba(15, 17, 21, 0.08);
   --shadow-glow-accent: var(--shadow-md);
   --shadow-glow-primary: var(--shadow-md);
-  --shadow-focus: 0 0 0 2px var(--color-accent);
+  --shadow-focus: 0 0 0 2px var(--color-bg-elevated), 0 0 0 4px var(--color-accent);
 
-  /* Shape — flat, zero radius everywhere, no exceptions */
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-full: 0px;
+  /* Shape */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
 
-  /* Motion — crisp, no spring/bounce */
+  /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-bounce: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 150ms;
-  --dur-base: 240ms;
-  --dur-slow: 420ms;
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 400ms;
 
   /* Type */
   --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-heading-weight: 800;
+  --font-heading-weight: 700;
+  --text-eyebrow: 0.68rem;
 
   /* Layout */
   --bottom-nav-h: 62px;
-  --topbar-h: 58px;
+  --topbar-h: 60px;
+  --sidebar-w: 232px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
@@ -107,115 +116,111 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --color-primary: #ff6a4a;
-    --color-primary-hover: #ff8564;
+    --color-primary: #ff6a4d;
+    --color-primary-hover: #ff836a;
     --color-primary-light: #ff9783;
-    --color-primary-soft: #3a1610;
-    --color-accent: #ff6a4a;
-    --color-accent-hover: #ff8564;
-    --color-accent-soft: #3a1610;
-    --color-accent-2: #e97b64;
-    --color-gold: #e97b64;
+    --color-primary-soft: #3a1710;
+    --color-accent: #ff6a4d;
+    --color-accent-hover: #ff836a;
+    --color-accent-soft: #3a1710;
+    --color-accent-2: #fb923c;
+    --color-gold: #e3a93c;
 
-    --color-bg: #18161a;
-    --color-bg-elevated: #221f22;
-    --color-bg-sunken: #100e11;
-    --color-border: color-mix(in srgb, #f3f2f2 28%, transparent);
-    --color-border-strong: color-mix(in srgb, #f3f2f2 48%, transparent);
+    --color-bg: #0b0c0f;
+    --color-bg-elevated: #14161b;
+    --color-bg-sunken: #0f1114;
+    --color-bg-subtle: #101216;
+    --color-border: rgba(255, 255, 255, 0.09);
+    --color-border-strong: rgba(255, 255, 255, 0.18);
 
-    --color-text: #f3f2f2;
-    --color-text-muted: color-mix(in srgb, #f3f2f2 72%, transparent);
-    --color-text-faint: color-mix(in srgb, #f3f2f2 52%, transparent);
-    --color-on-primary: #18161a;
-    --color-on-accent: #18161a;
+    --color-text: #f3f4f6;
+    --color-text-muted: rgba(243, 244, 246, 0.7);
+    --color-text-faint: rgba(243, 244, 246, 0.48);
+    --color-on-primary: #0b0c0f;
+    --color-on-accent: #0b0c0f;
 
-    --color-success: #f3f2f2;
-    --color-success-soft: #262329;
-    --color-danger: #ff9783;
-    --color-danger-soft: #4d170e;
-    --color-warning: #e97b64;
-    --color-warning-soft: #4d170e;
+    --chrome-bg: #07080a;
 
-    --cat-night: #8b82c4;
-    --cat-poi: #6ea69e;
-    --cat-food: #ff6a4a;
-    --cat-tech: #d3963f;
+    --color-success: #4ade80;
+    --color-success-soft: #12261a;
+    --color-danger: #ff8a73;
+    --color-danger-soft: #3a1710;
+    --color-warning: #f0a04b;
+    --color-warning-soft: #33230f;
 
-    --day-1: #f3f2f2;
-    --day-2: #ff6a4a;
-    --day-3: #8b82c4;
-    --day-4: #d3963f;
-    --day-5: #6ea69e;
-    --day-6: #d97a95;
-    --day-7: #6ea77c;
-    --day-8: #c07c4f;
+    --cat-night: #8f8fef;
+    --cat-poi: #3cc4b3;
+    --cat-food: #ff6a4d;
+    --cat-tech: #e3a93c;
 
-    --gradient-primary: var(--color-accent);
-    --gradient-accent: var(--color-accent);
+    --day-1: #e5e7eb;
+    --day-2: #ff6a4d;
+    --day-3: #7c93f5;
+    --day-4: #3cc4b3;
+    --day-5: #e8b13c;
+    --day-6: #d77dc4;
+    --day-7: #86c765;
+    --day-8: #c49a6c;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 3px 10px rgba(0, 0, 0, 0.45);
-    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
-    --shadow-glow-accent: var(--shadow-md);
-    --shadow-glow-primary: var(--shadow-md);
-    --shadow-focus: 0 0 0 2px var(--color-accent);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.65);
+    --shadow-focus: 0 0 0 2px var(--color-bg-elevated), 0 0 0 4px var(--color-accent);
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-primary: #ff6a4a;
-  --color-primary-hover: #ff8564;
+  --color-primary: #ff6a4d;
+  --color-primary-hover: #ff836a;
   --color-primary-light: #ff9783;
-  --color-primary-soft: #3a1610;
-  --color-accent: #ff6a4a;
-  --color-accent-hover: #ff8564;
-  --color-accent-soft: #3a1610;
-  --color-accent-2: #e97b64;
-  --color-gold: #e97b64;
+  --color-primary-soft: #3a1710;
+  --color-accent: #ff6a4d;
+  --color-accent-hover: #ff836a;
+  --color-accent-soft: #3a1710;
+  --color-accent-2: #fb923c;
+  --color-gold: #e3a93c;
 
-  --color-bg: #18161a;
-  --color-bg-elevated: #221f22;
-  --color-bg-sunken: #100e11;
-  --color-border: color-mix(in srgb, #f3f2f2 28%, transparent);
-  --color-border-strong: color-mix(in srgb, #f3f2f2 48%, transparent);
+  --color-bg: #0b0c0f;
+  --color-bg-elevated: #14161b;
+  --color-bg-sunken: #0f1114;
+  --color-bg-subtle: #101216;
+  --color-border: rgba(255, 255, 255, 0.09);
+  --color-border-strong: rgba(255, 255, 255, 0.18);
 
-  --color-text: #f3f2f2;
-  --color-text-muted: color-mix(in srgb, #f3f2f2 72%, transparent);
-  --color-text-faint: color-mix(in srgb, #f3f2f2 52%, transparent);
-  --color-on-primary: #18161a;
-  --color-on-accent: #18161a;
+  --color-text: #f3f4f6;
+  --color-text-muted: rgba(243, 244, 246, 0.7);
+  --color-text-faint: rgba(243, 244, 246, 0.48);
+  --color-on-primary: #0b0c0f;
+  --color-on-accent: #0b0c0f;
 
-  --color-success: #f3f2f2;
-  --color-success-soft: #262329;
-  --color-danger: #ff9783;
-  --color-danger-soft: #4d170e;
-  --color-warning: #e97b64;
-  --color-warning-soft: #4d170e;
+  --chrome-bg: #07080a;
 
-  --cat-night: #8b82c4;
-  --cat-poi: #6ea69e;
-  --cat-food: #ff6a4a;
-  --cat-tech: #d3963f;
+  --color-success: #4ade80;
+  --color-success-soft: #12261a;
+  --color-danger: #ff8a73;
+  --color-danger-soft: #3a1710;
+  --color-warning: #f0a04b;
+  --color-warning-soft: #33230f;
 
-  --day-1: #f3f2f2;
-  --day-2: #ff6a4a;
-  --day-3: #8b82c4;
-  --day-4: #d3963f;
-  --day-5: #6ea69e;
-  --day-6: #d97a95;
-  --day-7: #6ea77c;
-  --day-8: #c07c4f;
+  --cat-night: #8f8fef;
+  --cat-poi: #3cc4b3;
+  --cat-food: #ff6a4d;
+  --cat-tech: #e3a93c;
 
-  --gradient-primary: var(--color-accent);
-  --gradient-accent: var(--color-accent);
+  --day-1: #e5e7eb;
+  --day-2: #ff6a4d;
+  --day-3: #7c93f5;
+  --day-4: #3cc4b3;
+  --day-5: #e8b13c;
+  --day-6: #d77dc4;
+  --day-7: #86c765;
+  --day-8: #c49a6c;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 3px 10px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
-  --shadow-glow-accent: var(--shadow-md);
-  --shadow-glow-primary: var(--shadow-md);
-  --shadow-focus: 0 0 0 2px var(--color-accent);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.65);
+  --shadow-focus: 0 0 0 2px var(--color-bg-elevated), 0 0 0 4px var(--color-accent);
 }
 
 /* ---------------------------------------------------------------------- */
@@ -237,6 +242,7 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   font-size: 15px;
+  font-feature-settings: 'tnum' 1, 'cv11' 1;
   background: var(--color-bg);
   color: var(--color-text);
   -webkit-font-smoothing: antialiased;
@@ -266,7 +272,8 @@ h1,
 h2,
 h3,
 h4 {
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  font-weight: var(--font-heading-weight);
 }
 
 button {
@@ -305,6 +312,8 @@ a {
 ::-webkit-scrollbar-thumb {
   background: var(--color-border-strong);
   border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 /* ---------------------------------------------------------------------- */
@@ -349,9 +358,14 @@ a {
 }
 
 .leaflet-control-attribution {
-  background: color-mix(in srgb, var(--color-bg-elevated) 85%, transparent) !important;
+  background: color-mix(in srgb, var(--color-bg-elevated) 82%, transparent) !important;
+  backdrop-filter: blur(6px);
   color: var(--color-text-faint);
   font-size: 10px;
+  border-radius: var(--radius-sm) 0 0 0;
+}
+.leaflet-control-attribution a {
+  color: var(--color-text-muted) !important;
 }
 
 .leaflet-control-zoom {
@@ -359,6 +373,7 @@ a {
   border-radius: var(--radius-md) !important;
   box-shadow: var(--shadow-md) !important;
   overflow: hidden;
+  margin: 0 16px 16px 0 !important;
 }
 .leaflet-control-zoom a {
   width: 32px !important;
@@ -416,16 +431,18 @@ a {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--pin-color, #201e1d);
-  border: 2px solid var(--color-bg-elevated, #eae9e9);
-  box-shadow: var(--shadow-sm);
+  background: var(--pin-color, #1f2937);
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(15, 17, 21, 0.35);
 }
 
 .rt-pin.active::after {
   content: '';
   position: absolute;
   inset: -5px;
-  background: color-mix(in srgb, var(--pin-color, #201e1d) 28%, transparent);
+  background: color-mix(in srgb, var(--pin-color, #1f2937) 28%, transparent);
+  border-radius: 50%;
   z-index: -1;
   animation: rt-pulse 1.6s ease-out infinite;
 }
@@ -442,14 +459,14 @@ a {
 }
 
 .rt-pin.active::before {
-  border-color: var(--color-accent);
-  border-width: 2.5px;
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px var(--pin-color, #1f2937), 0 4px 10px rgba(15, 17, 21, 0.4);
 }
 
 .rt-pin-icon {
   position: relative;
   z-index: 1;
-  color: var(--color-bg, #fff);
+  color: #ffffff;
   display: flex;
 }
 .rt-pin-icon svg {
@@ -473,35 +490,34 @@ a {
 /* bump them closer to the ~40-44px tap size touch UIs need.               */
 /* ---------------------------------------------------------------------- */
 
+/* Scoped component styles outrank bare class selectors from this file, so the
+   touch-size bumps need !important to actually apply. */
 @media (pointer: coarse) {
-  .menu-btn {
-    width: 40px;
-    height: 40px;
+  .menu-btn,
+  .gear,
+  .theme-toggle {
+    width: 42px !important;
+    height: 42px !important;
   }
 
   .close {
-    width: 42px;
-    height: 42px;
-  }
-
-  .theme-toggle {
-    width: 42px;
-    height: 42px;
+    width: 42px !important;
+    height: 42px !important;
   }
 
   .trip-delete {
-    width: 34px;
-    height: 34px;
+    width: 36px !important;
+    height: 36px !important;
   }
 
   .handle {
-    padding: 0.6rem 0.5rem;
-    margin: -0.6rem 0 -0.6rem -0.5rem;
+    padding: 0.6rem 0.5rem !important;
+    margin: -0.6rem 0 -0.6rem -0.5rem !important;
   }
 
   .toast button {
-    padding: 8px;
-    margin: -8px -8px -8px 0;
+    padding: 8px !important;
+    margin: -8px -8px -8px 0 !important;
   }
 }
 

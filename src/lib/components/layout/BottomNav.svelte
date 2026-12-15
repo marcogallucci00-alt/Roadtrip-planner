@@ -27,8 +27,9 @@
     height: calc(var(--bottom-nav-h) + var(--safe-bottom));
     padding-bottom: var(--safe-bottom);
     display: flex;
-    background: var(--color-bg-elevated);
-    border-top: 2px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-bg-elevated) 92%, transparent);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--color-border);
     z-index: 50;
   }
 
@@ -50,40 +51,47 @@
   }
 
   .item {
+    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.2rem;
+    gap: 0.22rem;
     background: none;
     border: none;
     color: var(--color-text-faint);
     cursor: pointer;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 600;
+    letter-spacing: 0.01em;
     transition: color var(--dur-fast) var(--ease-out);
   }
 
   .icon {
     display: flex;
-    padding: 0.2rem 0.55rem;
-    border-radius: var(--radius-full);
-    transition:
-      background var(--dur-base) var(--ease-bounce),
-      transform var(--dur-base) var(--ease-bounce);
+    transition: transform var(--dur-base) var(--ease-out);
   }
 
   .item.active {
-    color: var(--color-primary);
+    color: var(--color-text);
   }
-
+  .item.active::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 22px;
+    height: 3px;
+    margin-left: -11px;
+    border-radius: 0 0 3px 3px;
+    background: var(--color-accent);
+  }
   .item.active .icon {
-    background: var(--color-primary-soft);
-    transform: translateY(-2px) scale(1.08);
+    color: var(--color-accent);
   }
 
   .item:active .icon {
-    transform: scale(0.92);
+    transform: scale(0.9);
   }
 </style>

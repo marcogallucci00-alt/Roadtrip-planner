@@ -10,6 +10,7 @@
 
   let {
     stop,
+    index = null,
     highlighted = false,
     weather = null,
     onSelect = () => {},
@@ -131,7 +132,8 @@
     <div class="handle" data-dnd-handle aria-hidden="true"><GripVertical size={15} strokeWidth={1.85} /></div>
 
     <div class="icon" style="--cat-color: var({meta.colorVar})" aria-hidden="true">
-      <CategoryIcon size={14} strokeWidth={1.85} />
+      <CategoryIcon size={15} strokeWidth={1.85} />
+      {#if index != null}<span class="idx">{index}</span>{/if}
     </div>
 
     <div class="body">
@@ -207,9 +209,11 @@
     justify-content: flex-end;
     align-items: stretch;
     pointer-events: none;
+    visibility: hidden;
   }
   .swipe-actions[aria-hidden='false'] {
     pointer-events: auto;
+    visibility: visible;
   }
 
   .swipe-btn {
@@ -238,7 +242,8 @@
     background: var(--color-bg-elevated);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
-    padding: 0.6rem 0.55rem;
+    padding: 0.65rem 0.55rem 0.65rem 0.4rem;
+    box-shadow: var(--shadow-xs);
     cursor: pointer;
     touch-action: pan-y;
     transform: translateX(var(--swipe-x, 0px));
@@ -273,15 +278,31 @@
   }
 
   .icon {
-    width: 26px;
-    height: 26px;
+    position: relative;
+    width: 32px;
+    height: 32px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--cat-color);
-    color: var(--color-bg);
-    margin-top: 0.05rem;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--cat-color) 13%, transparent);
+    color: var(--cat-color);
+  }
+  .idx {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    border-radius: var(--radius-full);
+    background: var(--color-text);
+    color: var(--color-bg-elevated);
+    font-size: 0.62rem;
+    font-weight: 800;
+    line-height: 15px;
+    text-align: center;
   }
 
   .body {
@@ -298,7 +319,8 @@
 
   .name {
     font-weight: 600;
-    font-size: 0.87rem;
+    font-size: 0.9rem;
+    letter-spacing: -0.01em;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -307,8 +329,11 @@
 
   .time {
     font-size: 0.73rem;
-    font-weight: 600;
-    color: var(--color-primary);
+    font-weight: 700;
+    color: var(--color-text);
+    padding: 0.05rem 0.4rem;
+    border-radius: var(--radius-xs);
+    background: var(--color-bg-sunken);
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
   }

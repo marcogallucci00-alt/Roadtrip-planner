@@ -2,7 +2,11 @@
   import { currentTrip, trips, selectTrip, deleteTrip, duplicateTrip } from '../../stores/tripStore.js';
   import { pushToast } from '../../stores/uiStore.js';
   import { formatDate } from '../../utils/format.js';
-  import ThemeToggle from './ThemeToggle.svelte';
+  import { tripTotals } from '../../stores/routeStore.js';
+  import { stops as allStops } from '../../stores/tripStore.js';
+  import { formatKm, formatDuration, formatCurrency } from '../../utils/format.js';
+  import { activeView } from '../../stores/uiStore.js';
+  import Settings from '@lucide/svelte/icons/settings';
   import ConfirmDialog from '../ui/ConfirmDialog.svelte';
   import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import Pencil from '@lucide/svelte/icons/pencil';
@@ -92,7 +96,17 @@
     {/if}
   </div>
 
-  <ThemeToggle />
+  {#if $currentTrip && $allStops.length > 0}
+    <dl class="kpis" aria-label="Totali del viaggio">
+      <div class="kpi"><dt>Distanza</dt><dd>{formatKm($tripTotals.distanceKm)}</dd></div>
+      <div class="kpi"><dt>Guida</dt><dd>{formatDuration($tripTotals.durationMin)}</dd></div>
+      <div class="kpi"><dt>Costo</dt><dd class="accent">{formatCurrency($tripTotals.cost)}</dd></div>
+    </dl>
+  {/if}
+
+  <button class="gear" class:active={$activeView === 'settings'} onclick={() => activeView.set('settings')} aria-label="Impostazioni">
+    <Settings size={17} strokeWidth={1.85} />
+  </button>
 </header>
 
 <ConfirmDialog
@@ -111,28 +125,40 @@
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 1rem;
     padding: var(--safe-top) 1rem 0;
-    border-bottom: 2px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
     background: var(--color-bg-elevated);
     position: relative;
     z-index: 40;
   }
 
+  @media (min-width: 900px) {
+    .topbar {
+      padding-inline: 1.5rem;
+    }
+  }
+
   .trip-switch {
     position: relative;
+    min-width: 0;
+    margin-right: auto;
   }
 
   .trip-btn {
     display: flex;
-    align-items: baseline;
-    gap: 0.45rem;
+    align-items: center;
+    gap: 0.6rem;
     background: none;
-    border: none;
+    border: 1px solid transparent;
     cursor: pointer;
-    padding: 0.35rem 0.5rem;
+    padding: 0.3rem 0.55rem;
+    margin-left: -0.55rem;
     border-radius: var(--radius-sm);
-    max-width: 60vw;
+    max-width: 100%;
+    text-align: left;
+    color: var(--color-text);
+    transition: background var(--dur-fast) var(--ease-out);
   }
   .trip-btn:hover {
     background: var(--color-bg-sunken);
@@ -140,22 +166,88 @@
 
   .trip-name {
     font-weight: 700;
-    font-size: 0.95rem;
-    letter-spacing: -0.01em;
+    font-size: 1rem;
+    letter-spacing: -0.02em;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .trip-dates {
-    font-size: 0.76rem;
-    color: var(--color-text-faint);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
     white-space: nowrap;
+    padding: 0.18rem 0.5rem;
+    border-radius: var(--radius-full);
+    background: var(--color-bg-sunken);
+  }
+  @media (max-width: 480px) {
+    .trip-dates {
+      display: none;
+    }
   }
 
   .trip-btn :global(.chevron) {
     color: var(--color-text-faint);
-    align-self: center;
+    flex-shrink: 0;
+  }
+
+  .kpis {
+    display: none;
+    margin: 0;
+    gap: 0;
+  }
+  @media (min-width: 760px) {
+    .kpis {
+      display: flex;
+    }
+  }
+  .kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    padding: 0 1.1rem;
+    border-left: 1px solid var(--color-border);
+  }
+  .kpi dt {
+    font-size: var(--text-eyebrow);
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+  .kpi dd {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .kpi dd.accent {
+    color: var(--color-accent);
+  }
+
+  .gear {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-elevated);
+    color: var(--color-text-muted);
+    cursor: pointer;
+  }
+  .gear.active {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  @media (min-width: 900px) {
+    .gear {
+      display: none;
+    }
   }
 
   .backdrop {
@@ -166,9 +258,9 @@
 
   .dropdown {
     position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    min-width: 240px;
+    top: calc(100% + 8px);
+    left: -0.55rem;
+    min-width: 260px;
     background: var(--color-bg-elevated);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
@@ -193,9 +285,9 @@
     text-align: left;
     background: none;
     border: none;
-    padding: 0.5rem 0.55rem;
+    padding: 0.55rem 0.6rem;
     border-radius: var(--radius-sm);
-    font-size: 0.83rem;
+    font-size: 0.85rem;
     font-weight: 500;
     color: var(--color-text);
     cursor: pointer;
@@ -211,23 +303,24 @@
     background: var(--color-bg-sunken);
   }
   .trip-option.active {
-    color: var(--color-primary);
-    background: var(--color-primary-soft);
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
     font-weight: 600;
   }
   .trip-option.new {
-    color: var(--color-primary);
+    color: var(--color-accent);
     border-top: 1px solid var(--color-border);
-    margin-top: 0.15rem;
-    padding-top: 0.55rem;
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    margin-top: 0.25rem;
+    padding-top: 0.65rem;
   }
 
   .trip-delete {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     flex-shrink: 0;
     border: none;
     background: none;
@@ -240,7 +333,7 @@
     color: var(--color-danger);
   }
   .trip-duplicate:hover {
-    background: var(--color-primary-soft);
-    color: var(--color-primary);
+    background: var(--color-accent-soft);
+    color: var(--color-accent);
   }
 </style>

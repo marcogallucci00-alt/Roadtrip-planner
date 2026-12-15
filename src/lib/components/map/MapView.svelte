@@ -1,9 +1,9 @@
 <script>
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { get } from 'svelte/store';
   import L from 'leaflet';
   import { stopIcon } from './markerIcon.js';
-  import { dayColorHex } from '../../utils/format.js';
+  import { dayColorHex, adaptDayColor } from '../../utils/format.js';
   import { isDarkMode } from '../../stores/uiStore.js';
   import MapPin from '@lucide/svelte/icons/map-pin';
 
@@ -18,14 +18,24 @@
     emptyHint = null,
   } = $props();
 
-  // CARTO's free basemaps are built on OpenStreetMap data but render it in a
-  // much cleaner, low-clutter style than the default OSM raster tiles — and
-  // they come in a matching light/dark pair, so the map stops clashing with
-  // the app's own theme.
-  const TILE_LIGHT = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-  const TILE_DARK = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+  // Esri's Light/Dark Gray Canvas: a muted, label-light basemap in a matching
+  // light/dark pair, so routes and pins carry the colour and the map never
+  // fights the app's theme. (CARTO's free raster basemaps, used before, now
+  // answer every tile with an "API KEY REQUIRED" watermark.) The base layer
+  // has no place names; the transparent "Reference" layer on top adds them.
+  const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas';
   const TILE_ATTRIBUTION =
-    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+    'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
+  function createBaseLayer(dark) {
+    const name = dark ? 'World_Dark_Gray' : 'World_Light_Gray';
+    // Esri has no imagery past z16: Leaflet stretches the z16 tiles beyond that.
+    const opts = { maxZoom: 19, maxNativeZoom: 16, attribution: TILE_ATTRIBUTION };
+    return L.layerGroup([
+      L.tileLayer(`${ESRI}/${name}_Base/MapServer/tile/{z}/{y}/{x}`, opts),
+      L.tileLayer(`${ESRI}/${name}_Reference/MapServer/tile/{z}/{y}/{x}`, { ...opts, attribution: '', pane: 'labels' }),
+    ]);
+  }
 
   let mapEl;
   let map;
@@ -35,8 +45,20 @@
   const markerRefs = new Map();
   let lastHighlighted = null;
   let hasFitOnce = false;
+  let userMoved = false;
+  let lastFitList = null;
 
-  const resolveColor = (stop) => (colorFor ? colorFor(stop) : dayColorHex(stop.day));
+  function fitToStops(list) {
+    if (!map) return;
+    if (list.length) {
+      map.fitBounds(L.latLngBounds(list.map((s) => [s.lat, s.lng])), { padding: [48, 48], maxZoom: 14, animate: false });
+      hasFitOnce = true;
+    } else if (!hasFitOnce) {
+      map.setView([46.5, 10.5], 5.5);
+    }
+  }
+
+  const resolveColor = (stop) => (colorFor ? colorFor(stop) : dayColorHex(stop.day, get(isDarkMode)));
 
   onMount(() => {
     map = L.map(mapEl, {
@@ -45,13 +67,14 @@
       minZoom: 3,
     }).setView([46.5, 10.5], 6);
 
+    // Place names sit above the base tiles but below routes and pins.
+    const labels = map.createPane('labels');
+    labels.style.zIndex = '250';
+    labels.style.pointerEvents = 'none';
+
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    tileLayer = L.tileLayer(get(isDarkMode) ? TILE_DARK : TILE_LIGHT, {
-      maxZoom: 20,
-      subdomains: 'abcd',
-      attribution: TILE_ATTRIBUTION,
-    }).addTo(map);
+    tileLayer = createBaseLayer(get(isDarkMode)).addTo(map);
 
     routesLayer = L.layerGroup().addTo(map);
     markersLayer = L.layerGroup().addTo(map);
@@ -60,7 +83,22 @@
       if (addMode && onMapClick) onMapClick({ lat: e.latlng.lat, lng: e.latlng.lng });
     });
 
+    // Containers are often sized after first paint (flex layouts, panels,
+    // modals): keep Leaflet's idea of the size current, and re-fit the stops
+    // if the user hasn't started panning/zooming yet.
+    const userEvents = ['mousedown', 'touchstart', 'wheel'];
+    const markMoved = () => (userMoved = true);
+    userEvents.forEach((ev) => mapEl.addEventListener(ev, markMoved, { passive: true }));
+    const resizeObserver = new ResizeObserver(() => {
+      if (!map) return;
+      map.invalidateSize();
+      if (!userMoved) fitToStops(stops);
+    });
+    resizeObserver.observe(mapEl);
+
     return () => {
+      resizeObserver.disconnect();
+      userEvents.forEach((ev) => mapEl.removeEventListener(ev, markMoved));
       map.remove();
       map = null;
     };
@@ -70,10 +108,8 @@
   $effect(() => {
     const dark = $isDarkMode;
     if (!map) return;
-    const url = dark ? TILE_DARK : TILE_LIGHT;
     if (tileLayer) map.removeLayer(tileLayer);
-    tileLayer = L.tileLayer(url, { maxZoom: 20, subdomains: 'abcd', attribution: TILE_ATTRIBUTION }).addTo(map);
-    tileLayer.bringToBack();
+    tileLayer = createBaseLayer(dark).addTo(map);
   });
 
   function applyHighlight(id) {
@@ -95,6 +131,7 @@
   // Rebuild markers when the stop set changes.
   $effect(() => {
     const list = stops;
+    void $isDarkMode; // pins use theme-specific day colours: rebuild on theme change
     if (!map || !markersLayer) return;
     markersLayer.clearLayers();
     markerRefs.clear();
@@ -104,20 +141,19 @@
         keyboard: true,
         title: stop.name,
       });
-      marker.bindTooltip(stop.name, { direction: 'top', offset: [0, -32] });
+      marker.bindTooltip(stop.name, { direction: 'top', offset: [0, -16] });
       marker.on('click', () => onSelectStop(stop.id));
       marker.addTo(markersLayer);
       markerRefs.set(stop.id, marker);
     }
     lastHighlighted = null;
-    applyHighlight(highlightedId);
+    // untrack: a highlight change must restyle one marker, not rebuild all and re-fit the view.
+    untrack(() => applyHighlight(highlightedId));
 
-    if (list.length) {
-      const bounds = L.latLngBounds(list.map((s) => [s.lat, s.lng]));
-      map.fitBounds(bounds, { padding: [48, 48], maxZoom: 14 });
-      hasFitOnce = true;
-    } else if (!hasFitOnce) {
-      map.setView([46.5, 10.5], 5.5);
+    if (list !== lastFitList) {
+      lastFitList = list;
+      userMoved = false;
+      fitToStops(list);
     }
   });
 
@@ -132,24 +168,25 @@
     }
   });
 
-  // Redraw route polylines. Each route gets a white casing beneath the
-  // colored line so it stays legible over both light and dark tiles.
+  // Redraw route polylines. Each route gets a casing (white on the light map,
+  // near-black on the dark one) beneath the coloured line so it stays legible.
   $effect(() => {
     const list = routes;
+    const casing = $isDarkMode ? '#0b0c0f' : '#ffffff';
     if (!map || !routesLayer) return;
     routesLayer.clearLayers();
     for (const r of list) {
       if (!r.points?.length) continue;
       const weight = r.weight ?? 5;
       L.polyline(r.points, {
-        color: '#ffffff',
+        color: casing,
         weight: weight + 4,
-        opacity: 0.9,
+        opacity: r.dashed ? 0.5 : 0.85,
         lineCap: 'round',
         lineJoin: 'round',
       }).addTo(routesLayer);
       L.polyline(r.points, {
-        color: r.color || '#ec3013',
+        color: adaptDayColor(r.color || '#e8391d', $isDarkMode),
         weight,
         opacity: r.opacity ?? 0.95,
         dashArray: r.dashed ? '2 10' : null,
